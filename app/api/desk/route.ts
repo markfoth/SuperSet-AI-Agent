@@ -1,28 +1,23 @@
 import 'server-only';
 import { allowedDestinations } from '../../../lib/fixtures';
-import { act, desk, store, verify } from '../../../lib/service';
+import { reviewSessions, type ReviewSession } from '../../../lib/review-sessions';
+import { act, desk, store } from '../../../lib/service';
 import { DeskError } from '../../../lib/store';
-import type { Destination, VerifyEvent } from '../../../lib/types';
+import type { Destination } from '../../../lib/types';
 
 export const runtime = 'nodejs';
 
-function streamReview(id: string) {
+function streamReview(session: ReviewSession) {
   const encoder = new TextEncoder();
-  let cancelled = false;
+  let unsubscribe: (() => void) | undefined;
   const body = new ReadableStream({
-    async start(controller) {
-      const emit = (event: VerifyEvent) => {
-        if (!cancelled) controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`));
-      };
-      try {
-        emit({ type: 'result', value: await verify(id, emit) });
-      } catch (error) {
-        emit({ type: 'error', value: error instanceof DeskError ? error.message : 'Treasury could not finish this review. Verify again.' });
-      } finally {
-        if (!cancelled) controller.close();
-      }
+    start(controller) {
+      unsubscribe = session.subscribe((event) => {
+        controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`));
+        if (event.type === 'result' || event.type === 'error') controller.close();
+      });
     },
-    cancel() { cancelled = true; },
+    cancel() { unsubscribe?.(); },
   });
   return new Response(body, { headers: { 'Content-Type': 'application/x-ndjson', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
 }
@@ -43,7 +38,10 @@ export async function POST(request: Request) {
       store().reset();
       return Response.json(desk());
     }
-    if (body.operation === 'verify' && typeof body.versionId === 'string') return streamReview(body.versionId);
+    if (body.operation === 'verify' && typeof body.versionId === 'string'
+      && (body.runId === undefined || (typeof body.runId === 'string' && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(body.runId)))) {
+      return streamReview(reviewSessions().open(body.versionId, body.runId));
+    }
     if (body.operation === 'act' && typeof body.runId === 'string') return Response.json(act(body.runId));
     if (body.operation === 'edit' && typeof body.versionId === 'string' && Number.isSafeInteger(body.amountCents)
       && body.amountCents > 0 && body.amountCents <= 100_000_000_000 && allowedDestinations.includes(body.destination as Destination)) {

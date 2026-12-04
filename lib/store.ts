@@ -3,7 +3,7 @@ import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { suppliers } from './fixtures.ts';
-import type { RegistrySnapshot } from './registry';
+import type { RegistrySnapshot, TradeNameSnapshot } from './registry';
 import type { Destination, LocalAction, Run, Version } from './types';
 
 export class DeskError extends Error {}
@@ -32,6 +32,9 @@ export class Store {
         kind TEXT NOT NULL, record TEXT NOT NULL, PRIMARY KEY (version_id, kind)
       );
       CREATE TABLE IF NOT EXISTS registry_snapshots (
+        entity_id TEXT PRIMARY KEY, retrieved_at TEXT NOT NULL, record TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS trade_name_snapshots (
         entity_id TEXT PRIMARY KEY, retrieved_at TEXT NOT NULL, record TEXT NOT NULL
       );
     `);
@@ -96,14 +99,18 @@ export class Store {
       .map((row) => this.attachAction(JSON.parse(String(row.review)) as Run));
   }
 
+  run(id: string): Run | undefined {
+    const row = this.db.prepare('SELECT review FROM runs WHERE id = ?').get(id);
+    return row && this.attachAction(JSON.parse(String(row.review)) as Run);
+  }
+
   previousPayload(caseId: string, revision: string) {
-    const rows = this.db.prepare(`SELECT review FROM runs JOIN versions ON versions.id = runs.version_id
-      WHERE versions.case_id = ? AND runs.revision = ? ORDER BY runs.rowid DESC`).iterate(caseId, revision);
-    for (const row of rows) {
-      const run = JSON.parse(String(row.review)) as Run;
-      const event = run.events.find((entry) => entry.kind === 'outbound' && entry.source === 'Claude' && entry.casePayload);
-      if (event?.casePayload) return event.casePayload;
-    }
+    const row = this.db.prepare(`SELECT review, revision FROM runs JOIN versions ON versions.id = runs.version_id
+      WHERE versions.case_id = ? ORDER BY runs.rowid DESC LIMIT 1`).get(caseId);
+    if (!row || row.revision !== revision) return;
+    const run = JSON.parse(String(row.review)) as Run;
+    const payload = run.events.find((entry) => entry.kind === 'outbound' && entry.source === 'Claude' && entry.delivery !== 'attempted' && entry.casePayload)?.casePayload;
+    return payload && { payload, versionId: run.versionId };
   }
 
   registrySnapshot(id: string): RegistrySnapshot | undefined {
@@ -115,6 +122,17 @@ export class Store {
     this.db.prepare(`INSERT INTO registry_snapshots VALUES (?, ?, ?)
       ON CONFLICT (entity_id) DO UPDATE SET retrieved_at = excluded.retrieved_at, record = excluded.record
       WHERE excluded.retrieved_at >= registry_snapshots.retrieved_at`).run(record.entityid, record.retrievedAt, JSON.stringify(record));
+  }
+
+  tradeNameSnapshot(id: string): TradeNameSnapshot | undefined {
+    const row = this.db.prepare('SELECT record FROM trade_name_snapshots WHERE entity_id = ?').get(id);
+    return row && JSON.parse(String(row.record)) as TradeNameSnapshot;
+  }
+
+  saveTradeNameSnapshot(record: TradeNameSnapshot) {
+    this.db.prepare(`INSERT INTO trade_name_snapshots VALUES (?, ?, ?)
+      ON CONFLICT (entity_id) DO UPDATE SET retrieved_at = excluded.retrieved_at, record = excluded.record
+      WHERE excluded.retrieved_at >= trade_name_snapshots.retrieved_at`).run(record.entityid, record.retrievedAt, JSON.stringify(record));
   }
 
   saveRun(run: Run, revision: string): Run {

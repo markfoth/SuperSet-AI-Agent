@@ -1,0 +1,34 @@
+{
+  "entityid": "20191312652",
+  "retrievedAt": "2026-12-04T23:35:27.441Z",
+  "records": [
+    {
+      "entityid": "20191312652",
+      "mastertradenameid": "20228280826",
+      "tradenamedescription": "Denver Tent",
+      "registrantorganization": "Hummer Health Group, LLC",
+      "effectivedate": "2022-12-28T00:00:00.000"
+    },
+    {
+      "entityid": "20191312652",
+      "mastertradenameid": "20228280857",
+      "tradenamedescription": "Denver Tent Company",
+      "registrantorganization": "Hummer Health Group, LLC",
+      "effectivedate": "2022-12-28T00:00:00.000"
+    },
+    {
+      "entityid": "20191312652",
+      "mastertradenameid": "20228281010",
+      "tradenamedescription": "Denver Tent and Awning",
+      "registrantorganization": "Hummer Health Group, LLC",
+      "effectivedate": "2022-12-28T00:00:00.000"
+    },
+    {
+      "entityid": "20191312652",
+      "mastertradenameid": "20231935094",
+      "tradenamedescription": "Colorado Tent Company",
+      "registrantorganization": "Hummer Health Group, LLC",
+      "effectivedate": "2023-09-06T00:00:00.000"
+    }
+  ]
+}

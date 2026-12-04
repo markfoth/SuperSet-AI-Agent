@@ -32,13 +32,28 @@ export interface CasePayload {
 
 export interface Disclosure {
   kind: 'outbound' | 'local';
-  source: 'Claude' | 'Colorado state register' | 'Treasury';
+  source: 'Claude' | 'Colorado state register' | 'Colorado trade-name register' | 'Treasury';
   label: string;
   at: string;
   request?: { method: string; url: string; body?: unknown };
+  delivery?: 'attempted' | 'confirmed';
   fields?: Record<string, unknown>;
   casePayload?: CasePayload;
-  comparison?: { changed: (keyof CasePayload)[]; previous: CasePayload };
+  comparisonState?: 'available' | 'unavailable';
+  comparison?: { changed: (keyof CasePayload)[]; previous: CasePayload; previousVersionId?: string };
+}
+
+export interface CheckProgress {
+  runId: string;
+  versionId: string;
+  checkId: string;
+  sequence: number;
+  source: string;
+  state: 'pending' | 'complete' | 'warning' | 'unavailable';
+  text: string;
+  at: string;
+  elapsedMs?: number;
+  evidence?: Evidence[];
 }
 
 export interface Review {
@@ -61,6 +76,7 @@ export interface Run extends Review {
   id: string;
   versionId: string;
   events: Disclosure[];
+  progress?: CheckProgress[];
   actionRecord?: LocalAction;
 }
 
@@ -95,6 +111,7 @@ export interface Desk {
 
 export type VerifyEvent =
   | { type: 'destination'; value: DestinationCheck }
+  | { type: 'progress'; value: CheckProgress }
   | { type: 'disclosure'; value: Disclosure }
   | { type: 'result'; value: Run }
   | { type: 'error'; value: string };

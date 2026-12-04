@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { investigate } from '../lib/claude.ts';
 import { demoAccount, supplierFor } from '../lib/fixtures.ts';
-import { getRegistration, syntheticRegistration } from '../lib/registry.ts';
+import { getRegistration, getTradeName, syntheticRegistration } from '../lib/registry.ts';
+import { ReviewSessions } from '../lib/review-sessions.ts';
 import { casePayload, compareDestination, createReview, factualFinding } from '../lib/rules.ts';
 import { act, verify } from '../lib/service.ts';
 import { Store } from '../lib/store.ts';
@@ -11,7 +12,7 @@ import type { Disclosure, VerifyEvent } from '../lib/types';
 const at = '2026-12-04T23:00:00.000Z';
 const acme = supplierFor('acme');
 const reg = syntheticRegistration(acme, at);
-const offline: typeof investigate = (supplier, payload, registration, emit) => investigate(supplier, payload, registration, emit, null);
+const offline: typeof investigate = (supplier, payload, registration, emit, _config, _fetcher, options) => investigate(supplier, payload, registration, emit, null, undefined, options);
 const ignored = () => {};
 const config = { key: 'test-credential-stays-out-of-inspector', model: 'test-model' };
 
@@ -47,7 +48,7 @@ test('amount-only and destination edits compare actual dispatched case fields, w
   assert.equal(firstRun.decision, 'hold');
   assert.equal(secondRun.decision, 'hold');
   assert.equal(thirdRun.decision, 'ready');
-  assert.equal(stream[0].type, 'destination');
+  assert.deepEqual(stream.find((event) => event.type === 'destination'), { type: 'destination', value: 'changed' });
   assert.deepEqual(secondRun.events.find((event) => event.casePayload)?.comparison?.changed, []);
   assert.deepEqual(thirdRun.events.find((event) => event.casePayload)?.comparison?.changed, ['destination_check']);
   assert.equal(dispatched.length, 6);
@@ -117,7 +118,9 @@ test('registry requires an exact identifier and known status, and applies 24-hou
   assert.equal(live.state, 'pass');
   assert.equal(live.evidence.mode, 'Live');
   assert.equal(events[0].kind, 'outbound');
-  for (const [results, state] of [[[{ ...record, entitystatus: 'Unknown' }], 'unknown'], [[{ ...record, entitystatus: 'Dissolved' }], 'adverse'], [[record, record], 'ambiguous'], [[{ ...record, entityid: '1' }], 'ambiguous']] as const) {
+  const duplicate = await getRegistration(supplier, ignored, { ...options, fetcher: async () => Response.json([record, { ...record, ignored_field: 'different' }]) });
+  assert.equal(duplicate.state, 'pass');
+  for (const [results, state] of [[[{ ...record, entitystatus: 'Unknown' }], 'unknown'], [[{ ...record, entitystatus: 'Dissolved' }], 'adverse'], [[record, { ...record, entitystatus: 'Delinquent' }], 'ambiguous'], [[{ ...record, entityname: 'Different company name' }], 'ambiguous'], [[{ ...record, entityid: '1' }], 'ambiguous']] as const) {
     const check = await getRegistration(supplier, ignored, { ...options, fetcher: async () => Response.json(results) });
     assert.equal(check.state, state);
     assert.equal(createReview(supplier, supplier.submitted, check, 'exact_name', 'Offline', at).decision, 'review');
@@ -168,4 +171,140 @@ test('callback creation is idempotent and attached to the original version after
   db.reset();
   assert.equal(db.runs().length, 0);
   assert.throws(() => act(before.id, db), /Verify this payment version/);
+});
+
+const hummer = supplierFor('hummer');
+const legalRecord = { entityid: hummer.entityId, entityname: hummer.legalName, entitystatus: 'Good Standing' };
+const filing = {
+  entityid: hummer.entityId, mastertradenameid: '20228280857', tradenamedescription: 'Denver Tent Company',
+  registrantorganization: 'Hummer Health Group, LLC', effectivedate: '2022-12-28T00:00:00.000',
+};
+
+test('opening case resolves the exact official filing and compares only confirmed Claude requests', async () => {
+  const db = new Store(':memory:');
+  const initial = db.versions().find((item) => item.caseId === 'hummer')!;
+  assert.equal(initial.amountCents, 230_000_000);
+  const sequence: string[] = [];
+  const providers = {
+    registry: ((supplier, emit, options) => getRegistration(supplier, emit,
+      { ...options, fetcher: async () => { sequence.push('business'); return Response.json([legalRecord]); } })) as typeof getRegistration,
+    tradeRegistry: ((supplier, emit, options) => getTradeName(supplier, emit,
+      { ...options, fetcher: async (input) => {
+        sequence.push('trade_name');
+        const url = new URL(String(input));
+        assert.equal(url.searchParams.get('entityid'), hummer.entityId);
+        assert.deepEqual([...url.searchParams.keys()], ['entityid', '$select']);
+        assert.ok(!url.toString().includes('Denver'));
+        return Response.json([filing]);
+      } })) as typeof getTradeName,
+    claude: ((supplier, payload, registration, emit, _config, _fetcher, options) => investigate(supplier, payload, registration, emit, { ...config, model: 'claude-haiku-5-5' }, async (_url, init) => {
+      const body = JSON.parse(String(init?.body));
+      if (body.messages.length === 1) {
+        sequence.push('claude_first');
+        assert.deepEqual(JSON.parse(body.messages[0].content), payload);
+        assert.equal(body.tool_choice.name, 'get_name_evidence');
+        return Response.json({ content: [{ type: 'tool_use', id: 'toolu_name1', name: 'get_name_evidence', input: {} }] });
+      }
+      sequence.push('claude_follow_up');
+      assert.equal(body.output_config.format.type, 'json_schema');
+      assert.deepEqual(body.output_config.format.schema.properties.evidence_ids.items.enum, ['ID-ONBOARD', 'TRADE-20228280857']);
+      const fact = JSON.parse(body.messages.at(-1).content[0].content);
+      assert.equal(fact.onboarding_evidence_id, 'ID-ONBOARD');
+      assert.equal(fact.evidence_id, 'TRADE-20228280857');
+      assert.equal(fact.filing_id, filing.mastertradenameid);
+      return Response.json({ content: [{ type: 'text', text: JSON.stringify({ finding_code: 'approved_alias', evidence_ids: [fact.evidence_id, fact.onboarding_evidence_id], next_check: 'none' }) }] });
+    }, options)) as typeof investigate,
+  };
+  const baseline = await verify(initial.id, ignored, db, providers);
+  assert.deepEqual(sequence, ['business', 'claude_first', 'trade_name', 'claude_follow_up']);
+  assert.equal(baseline.decision, 'hold');
+  assert.equal(baseline.explanation[0].text, 'The destination differs from treasury’s verified account.');
+  assert.equal(baseline.explanation[1].text, 'The Colorado filing links the invoice name to the supplier on file.');
+  assert.equal(baseline.events.find((event) => event.casePayload)?.comparisonState, 'unavailable');
+  assert.ok(baseline.progress?.every((event, index) => event.sequence === index + 1 && event.runId === baseline.id && event.versionId === initial.id));
+  assert.ok(baseline.progress?.some((event) => event.checkId === 'trade_name' && event.state === 'complete' && event.evidence?.[0].id === 'TRADE-20228280857'));
+  assert.ok(!baseline.progress?.some((event) => event.checkId === 'financial'));
+  const changedAmount = db.edit(initial.id, 460_000_000, 'submitted');
+  const same = await verify(changedAmount.id, ignored, db, providers);
+  assert.deepEqual(same.events.find((event) => event.casePayload)?.comparison?.changed, []);
+  assert.equal(same.events.find((event) => event.casePayload)?.comparison?.previousVersionId, initial.id);
+  const changedDestination = db.edit(changedAmount.id, changedAmount.amountCents, 'on_file');
+  const ready = await verify(changedDestination.id, ignored, db, providers);
+  assert.equal(ready.decision, 'ready');
+  assert.deepEqual(ready.events.find((event) => event.casePayload)?.comparison?.changed, ['destination_check']);
+  const unavailable = await verify(changedDestination.id, ignored, db, { ...providers, claude: offline });
+  assert.equal(unavailable.decision, 'ready');
+  assert.equal(unavailable.events.some((event) => event.source === 'Claude'), false);
+  const next = await verify(changedDestination.id, ignored, db, providers);
+  assert.equal(next.events.find((event) => event.casePayload)?.comparisonState, 'unavailable');
+  const serialized = JSON.stringify({ outbound: baseline.events, progress: baseline.progress });
+  for (const value of [hummer.trusted!.number, hummer.submitted.number, hummer.contact!.phone, hummer.contact!.name,
+    hummer.reference, String(initial.amountCents), config.key]) assert.ok(!serialized.includes(value));
+});
+
+test('trade filing, exact entity link and current onboarding are all required', async () => {
+  const now = () => new Date(at);
+  const verifyRecord = (records: typeof filing[]) => getTradeName(hummer, ignored, { now, fetcher: async () => Response.json(records) });
+  const trade = await verifyRecord([filing, filing]);
+  assert.equal(trade.state, 'pass');
+  assert.equal(trade.evidence.sourceDate, '2022-12-28');
+  assert.equal(factualFinding(hummer, trade), 'approved_alias');
+  assert.equal(createReview(hummer, hummer.submitted, syntheticRegistration(hummer, at), 'approved_alias', 'Offline', at).decision, 'review');
+  assert.equal(factualFinding({ ...hummer, nameEvidence: undefined }, trade), 'unresolved');
+  assert.equal(factualFinding({ ...hummer, nameEvidence: { ...hummer.nameEvidence!, expiresAt: '2026-12-03' } }, trade, +now()), 'unresolved');
+  for (const [records, state] of [[[{ ...filing, entityid: '18961000001' }], 'ambiguous'],
+    [[{ ...filing, tradenamedescription: 'Unrelated name' }], 'unmatched'],
+    [[filing, { ...filing, effectivedate: '2023-12-28' }], 'ambiguous']] as const) {
+    const failed = await verifyRecord([...records]);
+    assert.equal(failed.state, state);
+    assert.equal(factualFinding(hummer, failed), 'unresolved');
+  }
+  const fetcher: typeof fetch = async () => { throw new Error('No registry'); };
+  const saved = { entityid: hummer.entityId, records: [filing], retrievedAt: at };
+  const atEdge = await getTradeName(hummer, ignored, { now: () => new Date(+now() + 86_400_000), fetcher, saved });
+  assert.equal(atEdge.evidence.mode, 'Saved snapshot');
+  assert.equal(atEdge.evidence.retrievedAt, at);
+  const pastEdge = await getTradeName(hummer, ignored, { now: () => new Date(+now() + 86_400_001), fetcher, saved });
+  assert.equal(pastEdge.state, 'unavailable');
+  assert.equal(factualFinding(hummer, pastEdge), 'unresolved');
+});
+
+test('a reconnect replays progress, deduplicates live verification and never crosses versions', async () => {
+  const db = new Store(':memory:');
+  const initial = db.versions().find((item) => item.caseId === 'acme')!;
+  const next = db.edit(initial.id, initial.amountCents, 'on_file');
+  const gate = Promise.withResolvers<void>();
+  const waiting = Promise.withResolvers<void>();
+  let runs = 0;
+  const sessionStore = new ReviewSessions(db, (versionId, emit, runId) => {
+    runs++;
+    return verify(versionId, emit, db, { claude: offline, registry: async (...args) => {
+      waiting.resolve();
+      await gate.promise;
+      return getRegistration(...args);
+    } }, runId);
+  });
+  const session = sessionStore.open(initial.id, 'original');
+  const first: VerifyEvent[] = [];
+  const unsubscribe = session.subscribe((event) => first.push(event));
+  await waiting.promise;
+  unsubscribe();
+  assert.ok(first.some((event) => event.type === 'progress' && event.value.checkId === 'destination'));
+  assert.equal(sessionStore.open(initial.id, 'duplicate'), session);
+  assert.throws(() => sessionStore.open(next.id, 'original'), /different payment version/);
+  const reconnected: VerifyEvent[] = [];
+  const finished = Promise.withResolvers<void>();
+  sessionStore.open(initial.id, 'original').subscribe((event) => {
+    reconnected.push(event);
+    if (event.type === 'result') finished.resolve();
+  });
+  gate.resolve();
+  await finished.promise;
+  assert.equal(runs, 1);
+  assert.deepEqual(reconnected.slice(0, first.length), first);
+  assert.equal(reconnected.at(-1)?.type, 'result');
+  const afterRestart = new ReviewSessions(db, async () => { throw new Error('Persisted runs must not execute again'); });
+  const after: VerifyEvent[] = [];
+  afterRestart.open(initial.id, 'original').subscribe((event) => after.push(event));
+  assert.equal(after.at(-1)?.type, 'result');
 });

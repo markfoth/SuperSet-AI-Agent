@@ -7,6 +7,7 @@ export interface NameRecord {
   name: string;
   entityId: string;
   sourceDate: string;
+  expiresAt?: string;
 }
 export interface FinancialRecord {
   id: string;
@@ -17,6 +18,7 @@ export interface FinancialRecord {
 }
 export interface Supplier extends CaseCard {
   registry: 'synthetic' | 'colorado';
+  requireTradeNameFiling?: boolean;
   initialAmount: number;
   trusted?: Account;
   submitted: Account;
@@ -35,6 +37,14 @@ const supplierDefaults = {
 } as const;
 
 export const suppliers: Supplier[] = [
+  {
+    ...supplierDefaults, id: 'hummer', legalName: 'Hummer Health Group, LLC',
+    invoiceName: 'Denver Tent Company', entityId: '20191312652', registry: 'colorado', requireTradeNameFiling: true,
+    category: 'Public identity demo', reference: 'INV-2026-1204-F', label: 'Simulated payment',
+    description: 'Public Colorado filings paired with simulated supplier onboarding and payment details.', initialAmount: 230_000_000,
+    submitted: changed, contact: { name: 'Riley Morgan (simulated)', phone: '+1 (303) 555-0147' },
+    nameEvidence: { id: 'ID-ONBOARD', kind: 'approved_alias', name: 'Denver Tent Company', entityId: '20191312652', sourceDate: '2026-11-18' },
+  },
   {
     ...supplierDefaults, id: 'acme', legalName: 'Acme Supply Partners LLC',
     invoiceName: 'Acme Industrial Supply', entityId: 'DEMO-CO-1001',
