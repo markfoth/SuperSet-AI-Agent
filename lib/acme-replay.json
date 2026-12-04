@@ -1,0 +1,36 @@
+{
+  "decision": "hold",
+  "action": "callback",
+  "explanation": [
+    { "text": "Acme Industrial Supply is an approved trading name of Acme Supply Partners LLC.", "evidenceIds": ["ID-ALIAS"] },
+    { "text": "The account on this payment differs from the one treasury verified.", "evidenceIds": ["BANK-REF"] },
+    { "text": "Call the contact on the supplier record before progressing it.", "evidenceIds": ["CALL-REF"] }
+  ],
+  "investigation": "Rules only · Claude unavailable",
+  "checkedAt": "2026-12-04T22:30:09.519Z",
+  "rows": [
+    {
+      "label": "Supplier identity", "value": "Approved trading name", "detail": "Acme Industrial Supply · DEMO-CO-1001", "tone": "pass",
+      "evidence": [{ "id": "ID-ALIAS", "source": "Supplier onboarding record", "mode": "Synthetic", "retrievedAt": "2026-12-04T22:30:09.519Z", "sourceDate": "2026-09-14", "details": [["Invoice name", "Acme Industrial Supply"], ["Expected legal entity", "Acme Supply Partners LLC"], ["Expected entity ID", "DEMO-CO-1001"], ["Approved trading name", "Acme Industrial Supply"], ["Evidence entity ID", "DEMO-CO-1001"]] }]
+    },
+    {
+      "label": "Registration", "value": "Good Standing", "detail": "DEMO-CO-1001 · Synthetic", "tone": "pass",
+      "evidence": [{ "id": "REG-SYN", "source": "PAYGATE synthetic company register", "mode": "Synthetic", "retrievedAt": "2026-12-04T22:30:09.518Z", "sourceDate": "2026-12-03", "details": [["Entity ID", "DEMO-CO-1001"], ["Registered name", "Acme Supply Partners LLC"], ["Registry status", "Good Standing"]] }]
+    },
+    {
+      "label": "Payment destination", "value": "Changed", "detail": "•••• 3016 · Verified 2026-11-18", "tone": "warn",
+      "evidence": [
+        { "id": "BANK-REF", "source": "Treasury verified destination record", "mode": "Synthetic", "retrievedAt": "2026-12-04T22:30:09.519Z", "sourceDate": "2026-11-18", "details": [["Payment routing", "•••• 2244"], ["Payment account", "•••• 3016"], ["Verified routing", "•••• 2233"], ["Verified account", "•••• 8842"]] },
+        { "id": "CALL-REF", "source": "Treasury supplier contact record", "mode": "Synthetic", "retrievedAt": "2026-12-04T22:30:09.519Z", "url": "https://www.fbi.gov/how-we-can-help-you/common-frauds-and-scams/business-email-compromise", "details": [["Trusted contact", "Riley Morgan"], ["Callback number", "+1 (303) 555-0147"]] }
+      ]
+    },
+    {
+      "label": "Financial warning", "value": "Financial health not assessed", "detail": "Advisory for this invoice", "tone": "neutral",
+      "evidence": [{ "id": "FIN-NONE", "source": "Treasury evidence inventory", "mode": "Synthetic", "retrievedAt": "2026-12-04T22:30:09.519Z", "details": [["Assessment", "No financial evidence on file"]] }]
+    }
+  ],
+  "events": [
+    { "kind": "local", "source": "Treasury", "label": "Synthetic registration read", "at": "2026-12-04T22:30:09.518Z" },
+    { "kind": "local", "source": "Treasury", "label": "Claude unavailable · verified facts read locally", "at": "2026-12-04T22:30:09.519Z" }
+  ]
+}

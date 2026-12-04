@@ -1,0 +1,100 @@
+export type Destination = 'submitted' | 'on_file' | 'same_ending';
+export type DestinationCheck = 'matches' | 'changed' | 'no_verified_account';
+export type Decision = 'review' | 'hold' | 'ready';
+export type ActionKind = 'exception' | 'callback' | 'owner' | 'queue';
+export type EvidenceMode = 'Live' | 'Saved snapshot' | 'Synthetic';
+
+export interface Evidence {
+  id: string;
+  source: string;
+  sourceDate?: string;
+  retrievedAt: string;
+  mode: EvidenceMode;
+  url?: string;
+  details: [string, string][];
+}
+
+export interface EvidenceRow {
+  label: string;
+  value: string;
+  detail: string;
+  tone: 'pass' | 'warn' | 'neutral';
+  evidence: Evidence[];
+}
+
+export interface Clause { text: string; evidenceIds: string[]; }
+export interface CasePayload {
+  expected_legal_name: string;
+  jurisdiction: string;
+  name_check: 'exact_name' | 'needs_alias_evidence';
+  destination_check: DestinationCheck;
+}
+
+export interface Disclosure {
+  kind: 'outbound' | 'local';
+  source: 'Claude' | 'Colorado state register' | 'Treasury';
+  label: string;
+  at: string;
+  request?: { method: string; url: string; body?: unknown };
+  fields?: Record<string, unknown>;
+  casePayload?: CasePayload;
+  comparison?: { changed: (keyof CasePayload)[]; previous: CasePayload };
+}
+
+export interface Review {
+  decision: Decision;
+  action: ActionKind;
+  explanation: Clause[];
+  rows: EvidenceRow[];
+  investigation: string;
+  checkedAt: string;
+}
+
+export interface LocalAction {
+  id: string;
+  kind: ActionKind;
+  createdAt: string;
+  details: string[];
+}
+
+export interface Run extends Review {
+  id: string;
+  versionId: string;
+  events: Disclosure[];
+  actionRecord?: LocalAction;
+}
+
+export interface Version {
+  id: string;
+  number: number;
+  caseId: string;
+  amountCents: number;
+  destination: Destination;
+  createdAt: string;
+}
+
+export interface CaseCard {
+  id: string;
+  legalName: string;
+  invoiceName: string;
+  jurisdiction: string;
+  entityId: string;
+  category: string;
+  reference: string;
+  label: string;
+  description: string;
+}
+
+export interface Desk {
+  cases: CaseCard[];
+  versions: Version[];
+  runs: Run[];
+  replay: Run;
+  claudeConfigured: boolean;
+}
+
+export type VerifyEvent =
+  | { type: 'destination'; value: DestinationCheck }
+  | { type: 'disclosure'; value: Disclosure }
+  | { type: 'result'; value: Run }
+  | { type: 'error'; value: string };
