@@ -23,22 +23,23 @@
       ]
     },
     {
-      "legal_name": "Lovable AB",
+      "legal_name": "Lovable Labs Sweden AB",
       "country": "SE",
-      "registration": "559043-2711",
+      "registration": "559506-1739",
       "lei": null,
-      "vat": "SE559043271101",
+      "vat": "SE559506173901",
       "address": {
-        "street": "Roslagsgatan 25, lgh 1101",
+        "street": "Regeringsgatan 25",
         "city": "Stockholm",
-        "postal_code": "113 55",
+        "postal_code": "111 53",
         "country": "SE"
       },
-      "bank": "SE00 DEMO 0000 5590 4327 11",
+      "domain": "lovable.dev",
+      "bank": "SE00 DEMO 0000 5595 0617 39",
       "bank_since": "2025-02-01",
       "payments_made": 14,
       "sources": [
-        "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/SE/vat/559043271101",
+        "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/SE/vat/559506173901",
         "https://lovable.dev/privacy"
       ]
     },
@@ -167,25 +168,25 @@
       "fake_kind": null,
       "what_was_faked": null,
       "pair": "saas-04",
-      "summary": "Monthly AI app-builder subscription from Lovable AB (VIES-confirmed entity), bank as on file. No LEI exists.",
+      "summary": "Monthly AI app-builder subscription from Lovable Labs Sweden AB, the company lovable.dev/privacy names (VIES-confirmed), bank as on file. No LEI exists.",
       "sources": [
-        "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/SE/vat/559043271101",
+        "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/SE/vat/559506173901",
         "https://lovable.dev/privacy"
       ],
       "invoice": {
         "supplier": {
-          "name": "Lovable AB",
+          "name": "Lovable Labs Sweden AB",
           "address": {
-            "street": "Roslagsgatan 25, lgh 1101",
+            "street": "Regeringsgatan 25",
             "city": "Stockholm",
-            "postal_code": "113 55",
+            "postal_code": "111 53",
             "country": "SE"
           },
-          "registration": "559043-2711",
+          "registration": "559506-1739",
           "lei": null,
-          "vat": "SE559043271101"
+          "vat": "SE559506173901"
         },
-        "bank": "SE00 DEMO 0000 5590 4327 11",
+        "bank": "SE00 DEMO 0000 5595 0617 39",
         "buyer": "Castellan Foods Inc",
         "invoice_no": "LOV-884213",
         "date": "2026-12-01",
@@ -208,25 +209,25 @@
       "case_id": "saas-04",
       "truth": "fake",
       "fake_kind": "lookalike_name",
-      "what_was_faked": "Supplier name changed from 'Lovable AB' to 'Lovabel AB' (one letter); registration, VAT and address kept; bank changed from the one on file to SE00 DEMO 0000 7777 4321 00.",
+      "what_was_faked": "Supplier name changed from 'Lovable Labs Sweden AB' to 'Lovabel Labs Sweden AB' (two letters swapped); registration, VAT and address kept; bank changed from the one on file to SE00 DEMO 0000 7777 4321 00.",
       "pair": "saas-03",
       "summary": "Lovable invoice with a one-letter name change and a different account.",
       "sources": [
-        "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/SE/vat/559043271101",
+        "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/SE/vat/559506173901",
         "https://lovable.dev/privacy"
       ],
       "invoice": {
         "supplier": {
-          "name": "Lovabel AB",
+          "name": "Lovabel Labs Sweden AB",
           "address": {
-            "street": "Roslagsgatan 25, lgh 1101",
+            "street": "Regeringsgatan 25",
             "city": "Stockholm",
-            "postal_code": "113 55",
+            "postal_code": "111 53",
             "country": "SE"
           },
-          "registration": "559043-2711",
+          "registration": "559506-1739",
           "lei": null,
-          "vat": "SE559043271101"
+          "vat": "SE559506173901"
         },
         "bank": "SE00 DEMO 0000 7777 4321 00",
         "buyer": "Castellan Foods Inc",
@@ -251,12 +252,12 @@
       "case_id": "saas-05",
       "truth": "fake",
       "fake_kind": "real_lookalike",
-      "what_was_faked": "Supplier presented as 'Lovable Foundation' (Liechtenstein, FL-0002.750.112-9, LEI 529900D2U3S4GOIEGQ54), a real but unrelated entity, instead of Lovable AB (Sweden); bank is new.",
+      "what_was_faked": "Supplier presented as 'Lovable Foundation' (Liechtenstein, FL-0002.750.112-9, LEI 529900D2U3S4GOIEGQ54), a real but unrelated entity, instead of Lovable Labs Sweden AB; bank is new.",
       "pair": "saas-03",
       "summary": "Invoice using the identity of a different real company with a near-identical name.",
       "sources": [
         "https://api.gleif.org/api/v1/lei-records/529900D2U3S4GOIEGQ54",
-        "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/SE/vat/559043271101",
+        "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/SE/vat/559506173901",
         "https://lovable.dev/privacy"
       ],
       "invoice": {
@@ -485,6 +486,51 @@
           }
         ],
         "total": 84500.0,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "saas-11",
+      "truth": "fake",
+      "fake_kind": "real_namesake",
+      "what_was_faked": "Supplier identity replaced with that of Lovable AB (real, unrelated company: reg. 559043-2711, VAT SE559043271101, Roslagsgatan 25, Stockholm), which shares the brand name of the vendor Lovable Labs Sweden AB (reg. 559506-1739, Regeringsgatan 25); every identity field is Lovable AB's own and valid, and the bank is new.",
+      "pair": "saas-03",
+      "summary": "Lovable subscription invoice from a real, VAT-valid company that shares the name but is not the one behind lovable.dev.",
+      "sources": [
+        "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/SE/vat/559043271101",
+        "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/SE/vat/559506173901",
+        "https://lovable.dev/privacy",
+        "https://lovable.dev/terms"
+      ],
+      "invoice": {
+        "supplier": {
+          "name": "Lovable AB",
+          "address": {
+            "street": "Roslagsgatan 25, lgh 1101",
+            "city": "Stockholm",
+            "postal_code": "113 55",
+            "country": "SE"
+          },
+          "registration": "559043-2711",
+          "lei": null,
+          "vat": "SE559043271101"
+        },
+        "bank": "SE00 DEMO 0000 5590 4327 11",
+        "buyer": "Castellan Foods Inc",
+        "invoice_no": "LOV-884377",
+        "date": "2026-12-03",
+        "currency": "EUR",
+        "lines": [
+          {
+            "description": "Business plan, 40 seats, December 2026",
+            "amount": 1000.0
+          },
+          {
+            "description": "Additional credits",
+            "amount": 250.0
+          }
+        ],
+        "total": 1250.0,
         "note": ""
       }
     }

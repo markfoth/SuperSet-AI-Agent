@@ -206,7 +206,8 @@ export function ReviewDesk({ initial }: { initial: Desk }) {
 
   function showEvidence(chosen: Evidence[]) {
     if (!chosen.length) return;
-    setRecords(chosen);
+    // Two rows can cite the same record (the registry record backs both identity and registration): show it once.
+    setRecords(chosen.filter((entry, index) => chosen.findIndex((other) => other.id === entry.id) === index));
     setModal('evidence');
   }
 

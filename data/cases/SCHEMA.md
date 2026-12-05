@@ -84,6 +84,10 @@ Field rules:
 
 - `vendors` is the buyer's vendor file: real companies it already pays, with the bank details it has on file.
   Not every genuine supplier has to be in it. A genuine invoice from a real company the buyer has never paid is a valid case.
+- A vendor may carry `domain`: the site the buyer actually uses the vendor's product on (`lovable.dev`). It is the buyer's
+  own record, never taken from an invoice. The engine reads that site's `/terms` and `/privacy` pages to learn which
+  companies run it, and holds any invoice that trades on the vendor's name but comes from a company the site does not name.
+  Only set it when those pages name the vendor: check before adding one.
 - `supplier.registration` is the national registration number as the registry writes it. `lei` and `vat` are `null` when the company has none or you could not confirm it. Never invent an identifier for a genuine case.
 - `truth` is `"genuine"` or `"fake"`. A genuine invoice carries only facts that match the official records, and, for a vendor on file, the bank details on file.
 - A fake states its `fake_kind` and, in `what_was_faked`, exactly which fields were changed, from what to what, in one or two plain sentences.
@@ -101,3 +105,4 @@ Kinds of fake (use these names for `fake_kind`, or add your own if a real fraud 
 | `inactive_entity` | Identity of a real entity whose registry status is inactive, dissolved, merged or retired |
 | `real_lookalike` | Identity of a different real registered company whose name is nearly the same as the vendor's |
 | `address_swap` | Real identity, but the supplier address is in a different country from the registered one |
+| `real_namesake` | Identity of a real, active, validly registered company that shares the vendor's brand name but is not the company behind the vendor's site |
