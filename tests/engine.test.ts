@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { verifyReal } from '../lib/real-cases.ts';
+import { Store } from '../lib/store.ts';
 import { check, payments, scoreboard } from '../lib/engine.ts';
 
 // Expected PayGate-mode results in replay: [id, verdict, check texts]. They started as a dump of the Python engine
@@ -40,6 +42,23 @@ const expected: [string, string, string[]][] = [
 test('30 payments are loaded', () => {
   assert.equal(payments.length, 30);
   assert.equal(expected.length, 30);
+});
+
+test('real-company cases keep their document and route a blocked version to the tracker approval queue', async () => {
+  const db = new Store(':memory:');
+  const versions = db.versions();
+  assert.equal(versions.length, 36);   // 6 desk cases and 30 real-company invoices
+  const version = versions.find((item) => item.caseId === 'traps-05')!;
+  const payment = payments.find((item) => item.id === version.caseId)!;
+  assert.equal(db.document(version.id).reference, payment.invoice_no);
+  assert.equal(db.document(version.id).purpose, payment.lines.map((line) => line.description).join('\n'));
+  const run = await verifyReal(version, () => {}, db, 'merged-real-review', (input) => check(input, 'paygate'));
+  assert.equal(run.paygate?.verdict, 'block');
+  assert.equal(run.manualReview?.state, 'pending');
+  assert.ok(run.events.every((entry) => entry.kind === 'local'));
+  assert.deepEqual(run.progress?.slice(0, 3).map((step) => [step.checkId, step.state]), [
+    ['destination', 'pending'], ['destination', 'warning'], ['registration', 'pending'],
+  ]);
 });
 
 test('PayGate-mode verdicts and check texts are as recorded', async () => {

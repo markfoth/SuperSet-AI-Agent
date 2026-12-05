@@ -1,11 +1,16 @@
 import 'server-only';
 import { allowedDestinations } from '../../../lib/fixtures';
 import { reviewSessions, type ReviewSession } from '../../../lib/review-sessions';
-import { act, desk, store } from '../../../lib/service';
+import { act, desk, researchWebsite, store } from '../../../lib/service';
 import { DeskError } from '../../../lib/store';
 import type { Destination } from '../../../lib/types';
 
 export const runtime = 'nodejs';
+
+function text(value: unknown, max: number, optional = false) {
+  if (typeof value !== 'string' || value.trim().length > max || (!optional && !value.trim())) throw new DeskError('Check the required payment fields.');
+  return value.trim();
+}
 
 function streamReview(session: ReviewSession) {
   const encoder = new TextEncoder();
@@ -38,6 +43,21 @@ export async function POST(request: Request) {
       store().reset();
       return Response.json(desk());
     }
+    if (body.operation === 'create' && Number.isSafeInteger(body.amountCents) && body.amountCents > 0
+      && body.amountCents <= 100_000_000_000 && ['match', 'changed', 'unverified'].includes(body.scenario)
+      && ['Purchase order', 'Receipt'].includes(body.kind)) {
+      const version = store().createPayment({ supplierName: text(body.supplierName, 120), invoiceName: text(body.invoiceName, 120, true),
+        amountCents: body.amountCents, scenario: body.scenario, kind: body.kind, reference: text(body.reference, 80), purpose: text(body.purpose, 1200) });
+      return Response.json({ version, desk: desk() });
+    }
+    if (body.operation === 'document' && typeof body.versionId === 'string') {
+      return Response.json(store().document(body.versionId), { headers: { 'Cache-Control': 'no-store' } });
+    }
+    if (body.operation === 'manual' && typeof body.versionId === 'string' && typeof body.approverId === 'string'
+      && (body.state === 'approved' || body.state === 'declined')) {
+      return Response.json(store().decide(body.versionId, body.approverId, body.state, text(body.reason, 1000), body.callbackConfirmed === true));
+    }
+    if (body.operation === 'website' && typeof body.runId === 'string') return Response.json(await researchWebsite(body.runId));
     if (body.operation === 'verify' && typeof body.versionId === 'string'
       && (body.runId === undefined || (typeof body.runId === 'string' && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(body.runId)))) {
       return streamReview(reviewSessions().open(body.versionId, body.runId));

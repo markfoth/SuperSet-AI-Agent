@@ -4,7 +4,6 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { ArrowUpRight, ChevronRight, CircleAlert, Clock3, LockKeyhole, X } from 'lucide-react';
 import type { CasePayload, Disclosure, Evidence, Version } from '../lib/types';
 
-export const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 export const amountText = (cents: number, currency = 'USD') => new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(cents / 100);
 const shortDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 const timestamp = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'medium', timeZone: 'UTC' });

@@ -4,6 +4,16 @@ export type Decision = 'review' | 'hold' | 'ready';
 export type ActionKind = 'exception' | 'callback' | 'owner' | 'queue';
 export type EvidenceMode = 'Live' | 'Saved snapshot' | 'Synthetic';
 
+export interface PaymentDocument { kind: 'Purchase order' | 'Receipt'; reference: string; purpose: string; }
+export interface Approver { id: string; name: string; role: string; }
+export interface ManualReview {
+  versionId: string;
+  approverId: string;
+  state: 'pending' | 'approved' | 'declined';
+  reason?: string;
+  decidedAt?: string;
+}
+
 export interface Evidence {
   id: string;
   source: string;
@@ -78,6 +88,8 @@ export interface Run extends Review {
   events: Disclosure[];
   progress?: CheckProgress[];
   actionRecord?: LocalAction;
+  manualReview?: ManualReview;
+  website?: Evidence;
   /** Real-company cases only: what lib/engine.ts found, for the page to draw. */
   paygate?: {
     verdict: 'approve' | 'escalate' | 'block';
@@ -108,6 +120,8 @@ export interface CaseCard {
   reference: string;
   label: string;
   description: string;
+  custom?: boolean;
+  verifiedDestination?: boolean;
   currency?: string;   // ISO code; absent means USD
 }
 
@@ -117,6 +131,7 @@ export interface Desk {
   runs: Run[];
   replay: Run;
   claudeConfigured: boolean;
+  approvers: Approver[];
 }
 
 export type VerifyEvent =

@@ -1,9 +1,9 @@
 // The real-company cases: test invoices on real companies, checked by lib/engine.ts against live registries
 // (GLEIF, the EU VAT check). This file turns one engine result into the desk's shapes: progress, disclosures, a run.
 import * as engine from './engine.ts';
-import type { Payment } from './engine.ts';
+import type { Payment, Vendor } from './engine.ts';
 import type { Store } from './store.ts';
-import type { ActionKind, CaseCard, CasePayload, CheckProgress, Decision, DestinationCheck, Disclosure, Evidence, EvidenceRow, Run, VerifyEvent, Version } from './types';
+import type { ActionKind, CaseCard, CasePayload, CheckProgress, Decision, DestinationCheck, Disclosure, Evidence, EvidenceRow, PaymentDocument, Run, VerifyEvent, Version } from './types';
 
 // The parts of an engine result this file reads (the Python engine's keys, plus `brand`: what the vendor's own site says).
 interface Call { at: string; to: string; what: string; payload: string; status: string }
@@ -33,7 +33,7 @@ export const realCases: (CaseCard & { initialAmount: number })[] = engine.paymen
   jurisdiction: payment.country, entityId: payment.lei || payment.registration || payment.vat || 'none',
   category: groups[payment.slice] ?? payment.slice, reference: payment.invoice_no, label: 'Real company · test invoice',
   description: `${groups[payment.slice] ?? payment.slice} · ${payment.invoice_no} · real company, test invoice`,
-  currency: payment.currency, initialAmount: Math.round(payment.amount * 100),
+  currency: payment.currency, initialAmount: Math.round(payment.amount * 100), verifiedDestination: Boolean(engine.findVendor(payment)),
 }));
 
 export function realCaseCards(): CaseCard[] {
@@ -49,6 +49,19 @@ function paymentFor(version: Pick<Version, 'caseId' | 'amountCents' | 'destinati
   if (version.destination === 'on_file' && vendor) bank = vendor.bank;
   if (version.destination === 'same_ending' && vendor) bank = `${base.country || 'XX'}00 DEMO 0000 7777 ${vendor.bank.slice(-7)}`;
   return { ...base, amount: version.amountCents / 100, bank };
+}
+
+export function realDocument(version: Version): PaymentDocument {
+  const payment = paymentFor(version);
+  return { kind: 'Receipt', reference: payment.invoice_no, purpose: payment.lines.map((line) => line.description).join('\n') || 'Simulated supplier invoice.' };
+}
+
+function bankEvidence(payment: Payment, known: Vendor | undefined, at: string): Evidence {
+  const details: [string, string][] = [['Account on this payment', mask(payment.bank)]];
+  if (known) details.push(['Account on file', mask(known.bank)], ['Compared', 'Whole account number, not the last digits'],
+    ['Result', payment.bank === known.bank ? 'Same' : 'Different']);
+  if (payment.note) details.push(['Note on the invoice', payment.note]);
+  return { id: 'BANK-REF', source: 'Payment destination (test data, stayed in treasury)', mode: 'Synthetic', retrievedAt: at, details };
 }
 
 function sourceMode(calls: Call[], who: string): Evidence['mode'] | undefined {
@@ -105,11 +118,7 @@ function review(result: EngineResult, payment: Payment, at: string) {
   if (known && !vendor) vendorDetails.unshift(['Match', 'Name only. The identifiers on the invoice are not this supplier’s.']);
   evidence['VENDOR-FILE'] = { id: 'VENDOR-FILE', source: 'Treasury vendor file (test data)', mode: 'Synthetic', retrievedAt: at,
     sourceDate: known?.bank_since, details: vendorDetails };
-  const bankDetails: [string, string][] = [['Account on this payment', mask(payment.bank)]];
-  if (known) bankDetails.push(['Account on file', mask(known.bank)], ['Compared', 'Whole account number, not the last digits'],
-    ['Result', payment.bank === known.bank ? 'Same' : 'Different']);
-  if (payment.note) bankDetails.push(['Note on the invoice', payment.note]);
-  evidence['BANK-REF'] = { id: 'BANK-REF', source: 'Payment destination (test data, stayed in treasury)', mode: 'Synthetic', retrievedAt: at, details: bankDetails };
+  evidence['BANK-REF'] = bankEvidence(payment, known, at);
   evidence.SCAN = { id: 'SCAN', source: 'Outbound scanner', mode: 'Live', retrievedAt: at, details: [
     ['Outbound calls scanned', String(calls.length)],
     ['Searched for', 'This invoice’s amount, bank details, buyer, invoice number, lines and note'],
@@ -167,6 +176,9 @@ export async function verifyReal(version: Version, emit: (event: VerifyEvent) =>
   reportDestination('pending', 'Comparing payment destination');
   const destination: DestinationCheck = !vendor ? 'no_verified_account' : payment.bank === vendor.bank ? 'matches' : 'changed';
   emit({ type: 'destination', value: destination });
+  reportDestination(destination === 'matches' ? 'complete' : 'warning',
+    { matches: 'Payment destination matches', changed: 'Payment destination differs', no_verified_account: 'No verified account on file' }[destination],
+    [bankEvidence(payment, vendor, new Date().toISOString())]);
   dispatch({ kind: 'local', source: 'Treasury', at: new Date().toISOString(),
     label: 'Invoice split · amount, bank details, buyer and invoice lines kept in treasury' });
 
@@ -175,11 +187,7 @@ export async function verifyReal(version: Version, emit: (event: VerifyEvent) =>
   const result = await check(payment, 'paygate', true) as EngineResult;   // registries are called live; only the public part is handed over
   const at = new Date().toISOString();
   const built = review(result, payment, at);
-  const [identity, registration, destinationRow, scan] = built.rows;
-
-  reportDestination(destination === 'matches' ? 'complete' : 'warning',
-    { matches: 'Payment destination matches', changed: 'Payment destination differs', no_verified_account: 'No verified account on file' }[destination],
-    destinationRow.evidence);
+  const [identity, registration, , scan] = built.rows;
   reportRegisters(registration.tone === 'pass' ? 'complete' : 'warning', `Registration: ${registration.value.toLowerCase()}`, registration.evidence);
   const reportIdentity = report('identity', `Model (${engine.MODEL}) and code`);
   reportIdentity('pending', 'Matching the supplier to an official record');
@@ -195,12 +203,16 @@ export async function verifyReal(version: Version, emit: (event: VerifyEvent) =>
   reportScan(scan.tone === 'pass' ? 'complete' : 'warning', `Left treasury: ${scan.value.toLowerCase()}`, scan.evidence);
 
   for (const call of result.outbound) {
+    if (call.status.startsWith('replayed') || call.status.startsWith('not sent')) {
+      dispatch({ kind: 'local', source: call.to, label: `${cap(call.what)} · ${call.status}`, at: call.at });
+      continue;
+    }
     const isModel = call.to.startsWith('Model');
     const url = call.payload.replace(/^GET /, '');
     const body = isModel ? JSON.parse(call.payload) as { supplier_as_handed_to_you?: Record<string, string>; site?: string } : undefined;
     const handed = body?.supplier_as_handed_to_you;
     dispatch({ kind: 'outbound', source: call.to, label: `${cap(call.what)} · ${call.status}`, at: call.at,
-      ...(call.status.startsWith('sent') ? { delivery: 'confirmed' as const } : {}),
+      delivery: call.status.startsWith('sent') ? 'confirmed' : 'attempted',
       request: body ? { method: 'POST', url: `https://generativelanguage.googleapis.com/v1beta/models/${engine.MODEL}:generateContent`, body }
         : { method: 'GET', url },
       fields: handed ?? (body ? { site: body.site } : { lookup: url }),
@@ -213,7 +225,7 @@ export async function verifyReal(version: Version, emit: (event: VerifyEvent) =>
   const revision = JSON.stringify(['real', result.record?.id, result.record?.status, result.vies?.valid, result.vies?.name,
     result.brand?.operators.map((company) => company.name)]);
   const first = events.find((entry) => entry.casePayload);
-  if (first?.casePayload) {
+  if (first?.casePayload && first.delivery === 'confirmed') {
     const previous = db.previousPayload(version.caseId, revision);
     first.comparisonState = previous ? 'available' : 'unavailable';
     if (previous) {

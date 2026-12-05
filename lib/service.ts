@@ -1,11 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import recordedReview from './acme-replay.json' with { type: 'json' };
 import { claudeConfig, comparePayload, investigate } from './claude.ts';
-import { caseCard, demoAccount, supplierFor, suppliers } from './fixtures.ts';
+import { caseCard, demoAccount } from './fixtures.ts';
+import { approvers } from './payments.ts';
+import { discoverWebsite } from './website.ts';
 import { isRealCase, realActionDetails, realCaseCards, verifyReal } from './real-cases.ts';
 import { getRegistration, getTradeName, type TradeNameLookup } from './registry.ts';
 import { casePayload, compareDestination, createReview, factualFinding } from './rules.ts';
-import { Store } from './store.ts';
+import { DeskError, Store } from './store.ts';
 import type { CheckProgress, Desk, Disclosure, Evidence, LocalAction, Run, VerifyEvent } from './types';
 
 let localStore: Store | undefined;
@@ -14,15 +16,33 @@ export const store = () => localStore ??= new Store();
 const replay = { ...recordedReview, id: 'acme-offline-replay', versionId: 'replay' } as Run;
 
 export function desk(): Desk {
-  return { cases: [...suppliers.map(caseCard), ...realCaseCards()], versions: store().versions(), runs: store().runs(), replay, claudeConfigured: Boolean(claudeConfig()) };
+  const db = store();
+  return { cases: [...db.suppliers().map(caseCard), ...realCaseCards()], versions: db.versions(), runs: db.runs(), replay, claudeConfigured: Boolean(claudeConfig()), approvers };
+}
+
+const researching = new Map<string, Promise<Run>>();
+export async function researchWebsite(runId: string, db = store()) {
+  const run = db.run(runId);
+  if (!run) throw new DeskError('Verify this payment before researching the supplier.');
+  if (run.website?.url) return run;
+  const existing = researching.get(runId);
+  if (existing) return existing;
+  const task = (async () => {
+    const { evidence, event } = await discoverWebsite(db.version(run.versionId).caseId);
+    return db.saveWebsite(runId, evidence, event);
+  })();
+  researching.set(runId, task);
+  try { return await task; } finally { researching.delete(runId); }
 }
 
 export async function verify(versionId: string, emit: (event: VerifyEvent) => void, db = store(), {
   registry = getRegistration, tradeRegistry = getTradeName, claude = investigate,
 } = {}, runId: string = randomUUID()): Promise<Run> {
   const version = db.version(versionId);
-  if (isRealCase(version.caseId)) return verifyReal(version, emit, db, runId);   // real companies, live registries: lib/engine.ts
-  const supplier = supplierFor(version.caseId);
+  const priorDecision = db.manualReview(versionId);
+  if (priorDecision && priorDecision.state !== 'pending') throw new DeskError('Create a new payment version before rechecking a decided payment.');
+  if (isRealCase(version.caseId)) return verifyReal(version, emit, db, runId);
+  const supplier = db.supplier(version.caseId);
   const account = demoAccount(supplier, version);
   const progress: CheckProgress[] = [];
   const started = new Map<string, number>();
@@ -30,8 +50,11 @@ export async function verify(versionId: string, emit: (event: VerifyEvent) => vo
     const clock = performance.now();
     if (state === 'pending') started.set(checkId, clock);
     const start = started.get(checkId);
-    const event: CheckProgress = { runId, versionId, checkId, sequence: progress.length + 1, source, state, text, evidence,
-      at: new Date().toISOString(), ...(state !== 'pending' && start !== undefined ? { elapsedMs: Math.round(clock - start) } : {}) };
+    const at = new Date().toISOString();
+    const trace: Evidence[] | undefined = !evidence && state !== 'pending' ? [{ id: `TRACE-${checkId}`, source, retrievedAt: at,
+      mode: checkId === 'claude' && state !== 'unavailable' ? 'Live' : 'Synthetic', details: [['Finding', text]] }] : evidence;
+    const event: CheckProgress = { runId, versionId, checkId, sequence: progress.length + 1, source, state, text, evidence: trace,
+      at, ...(state !== 'pending' && start !== undefined ? { elapsedMs: Math.round(clock - start) } : {}) };
     if (state !== 'pending') started.delete(checkId);
     progress.push(event);
     emit({ type: 'progress', value: event });
@@ -79,8 +102,9 @@ export async function verify(versionId: string, emit: (event: VerifyEvent) => vo
     reportOnboarding(valid ? 'complete' : 'warning', valid ? 'Supplier onboarding confirms the filed name' : 'Filed name and onboarding could not be confirmed together');
     return check;
   })() : undefined;
-  const result = await claude(supplier, casePayload(supplier, destination), registration, dispatch, undefined, undefined,
-    { resolveTradeName, progress: report('claude', 'Claude') });
+  const result = supplier.custom ? { finding: factualFinding(supplier), investigation: 'Local rules · Custom payment kept private' } :
+    await claude(supplier, casePayload(supplier, destination), registration, dispatch, undefined, undefined,
+      { resolveTradeName, progress: report('claude', 'Claude') });
 
   // Only compare stable business data across the same evidence revision.
   const evidenceRevision: unknown[] = [supplier.nameEvidence, supplier.financial, registration.state, registration.status, registration.evidence.mode,
@@ -97,13 +121,19 @@ export async function verify(versionId: string, emit: (event: VerifyEvent) => vo
     if (previous) firstClaude.comparison = { ...comparePayload(firstClaude.casePayload, previous.payload), previousVersionId: previous.versionId };
   }
   const review = createReview(supplier, account, registration, result.finding, result.investigation, new Date().toISOString(), tradeName);
+  const evidenceByCheck: Record<string, number> = { onboarding: 0, claude: 0, financial: 3 };
+  for (const entry of progress) {
+    if (entry.state !== 'pending' && Object.hasOwn(evidenceByCheck, entry.checkId)) {
+      entry.evidence = [...(entry.evidence ?? []), ...review.rows[evidenceByCheck[entry.checkId]].evidence];
+    }
+  }
   return db.saveRun({ id: runId, versionId, ...review, events, progress }, revision);
 }
 
 export function act(runId: string, db = store()): LocalAction {
   return db.act(runId, (run, version) => {
     if (isRealCase(version.caseId)) return { id: randomUUID(), createdAt: new Date().toISOString(), kind: run.action, details: realActionDetails(run) };
-    const supplier = supplierFor(version.caseId);
+    const supplier = db.supplier(version.caseId);
     const details = {
       exception: run.explanation.map((item) => item.text),
       callback: [`Call ${supplier.contact?.name} at ${supplier.contact?.phone} using the supplier record.`, 'Payment remains held.'],

@@ -88,8 +88,8 @@ export function supplierFor(id: string) {
 }
 
 export function caseCard(supplier: Supplier): CaseCard {
-  const { id, legalName, invoiceName, jurisdiction, entityId, category, reference, label, description } = supplier;
-  return { id, legalName, invoiceName, jurisdiction, entityId, category, reference, label, description };
+  const { id, legalName, invoiceName, jurisdiction, entityId, category, reference, label, description, custom } = supplier;
+  return { id, legalName, invoiceName, jurisdiction, entityId, category, reference, label, description, custom, verifiedDestination: Boolean(supplier.trusted) };
 }
 
 export function demoAccount(supplier: Supplier, version: Pick<Version, 'destination'>): Account {
