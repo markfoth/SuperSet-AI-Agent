@@ -6,7 +6,7 @@ import {
   Ellipsis, Eye, FileText, Fingerprint, History, Landmark, LockKeyhole, PhoneCall, RotateCcw, Search, ShieldCheck,
 } from 'lucide-react';
 import type { ActionKind, CheckProgress, Desk, Destination, Evidence, LocalAction, Run, VerifyEvent, Version } from '../lib/types';
-import { date, DisclosureList, Drawer, EvidenceCards, money, time } from './review-details';
+import { amountText, date, DisclosureList, Drawer, EvidenceCards, time } from './review-details';
 
 type Stage = 'payment' | 'checks' | 'decision';
 type OpenDrawer = 'cases' | 'presenter' | 'evidence' | 'disclosure';
@@ -301,7 +301,7 @@ export function ReviewDesk({ initial }: { initial: Desk }) {
           <header className="sheet-heading"><span className="feature-icon"><FileText size={21}/></span><h2>Supplier invoice</h2></header>
           <dl className="invoice-fields">
             <div><dt>Supplier on file</dt><dd className="supplier-name">{supplier.legalName}</dd></div>
-            <div className="amount-field"><dt>Payment amount</dt><dd className="amount">{money.format(version.amountCents / 100)}</dd></div>
+            <div className="amount-field"><dt>Payment amount</dt><dd className="amount">{amountText(version.amountCents, supplier.currency)}</dd></div>
             {supplier.invoiceName !== supplier.legalName && <div><dt>Invoice trading name</dt><dd>{supplier.invoiceName}</dd></div>}
             <div><dt>Payment type</dt><dd>{supplier.category === 'Supplier advance' ? 'Supplier advance' : 'Supplier invoice'}</dd></div>
           </dl>
@@ -366,7 +366,7 @@ export function ReviewDesk({ initial }: { initial: Desk }) {
       {error && <p className="error" role="alert">{error}</p>}
       <form className="presenter-form" onSubmit={saveEdit}><h3>Edit simulated payment</h3>
         <p>Changes create a new payment version for verification.</p>
-        <label htmlFor="demo-amount">Payment amount (USD)</label><input id="demo-amount" inputMode="decimal" value={amount} onChange={(event) => setAmount(event.target.value)}/>
+        <label htmlFor="demo-amount">Payment amount ({supplier.currency ?? 'USD'})</label><input id="demo-amount" inputMode="decimal" value={amount} onChange={(event) => setAmount(event.target.value)}/>
         <label htmlFor="demo-destination">Payment destination</label><div className="select-wrap"><select id="demo-destination" value={destination} onChange={(event) => setDestination(event.target.value as Destination)}>
           <option value="submitted">Submitted instructions</option>{supplier.id !== 'new' && <><option value="on_file">Account on file</option><option value="same_ending">Different account · same final four</option></>}
         </select><ChevronDown size={17}/></div>
@@ -375,7 +375,7 @@ export function ReviewDesk({ initial }: { initial: Desk }) {
       <section className="presenter-section"><h3>Version history</h3><div className="selection-list">{versions.map((item) => {
         const oldRun = desk.runs.find((entry) => entry.versionId === item.id);
         return <button key={item.id} className={item.id === version.id ? 'selected' : undefined} disabled={!!busy} onClick={() => select(item)}>
-          <span><strong>Version {item.number} · {money.format(item.amountCents / 100)}</strong><small>{oldRun?.actionRecord ? savedLabels[oldRun.actionRecord.kind] : oldRun ? outcomes[oldRun.decision] : 'Awaiting verification'}</small></span><ChevronRight size={18}/></button>;
+          <span><strong>Version {item.number} · {amountText(item.amountCents, supplier.currency)}</strong><small>{oldRun?.actionRecord ? savedLabels[oldRun.actionRecord.kind] : oldRun ? outcomes[oldRun.decision] : 'Awaiting verification'}</small></span><ChevronRight size={18}/></button>;
       })}</div></section>
       <section className="presenter-section"><button className="text-link" disabled={!!busy} onClick={showReplay}><History size={18}/> Open recorded rules-only replay</button></section>
       <section className="presenter-section">{resetConfirm ? <><p>Clear simulated versions, reviews and recorded actions?</p><div className="reset-buttons"><button className="secondary" onClick={() => void reset()} disabled={!!busy}>Confirm reset</button><button className="text-link" onClick={() => setResetConfirm(false)} disabled={!!busy}>Cancel</button></div></> : <button className="text-link" disabled={!!busy} onClick={() => setResetConfirm(true)}><RotateCcw size={17}/> Reset demo</button>}</section>

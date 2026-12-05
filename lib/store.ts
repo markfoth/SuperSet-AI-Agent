@@ -3,6 +3,7 @@ import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { suppliers } from './fixtures.ts';
+import { realCases } from './real-cases.ts';
 import type { RegistrySnapshot, TradeNameSnapshot } from './registry';
 import type { Destination, LocalAction, Run, Version } from './types';
 
@@ -55,7 +56,7 @@ export class Store {
 
   private seed() {
     const insert = this.db.prepare('INSERT OR IGNORE INTO versions VALUES (?, ?, 1, ?, ?, ?)');
-    for (const supplier of suppliers) insert.run(randomUUID(), supplier.id, supplier.initialAmount, 'submitted', new Date().toISOString());
+    for (const supplier of [...suppliers, ...realCases]) insert.run(randomUUID(), supplier.id, supplier.initialAmount, 'submitted', new Date().toISOString());
   }
 
   private static versionFields = 'id, case_id AS caseId, number, amount_cents AS amountCents, destination, created_at AS createdAt';
@@ -109,7 +110,7 @@ export class Store {
       WHERE versions.case_id = ? ORDER BY runs.rowid DESC LIMIT 1`).get(caseId);
     if (!row || row.revision !== revision) return;
     const run = JSON.parse(String(row.review)) as Run;
-    const payload = run.events.find((entry) => entry.kind === 'outbound' && entry.source === 'Claude' && entry.delivery !== 'attempted' && entry.casePayload)?.casePayload;
+    const payload = run.events.find((entry) => entry.kind === 'outbound' && entry.delivery !== 'attempted' && entry.casePayload)?.casePayload;
     return payload && { payload, versionId: run.versionId };
   }
 
