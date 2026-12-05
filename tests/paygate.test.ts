@@ -7,6 +7,8 @@ import { ReviewSessions } from '../lib/review-sessions.ts';
 import { casePayload, compareDestination, createReview, factualFinding } from '../lib/rules.ts';
 import { act, verify } from '../lib/service.ts';
 import { Store } from '../lib/store.ts';
+import { approvers } from '../lib/payments.ts';
+import { discoverWebsite } from '../lib/website.ts';
 import type { Disclosure, VerifyEvent } from '../lib/types';
 
 const at = '2026-12-04T23:00:00.000Z';
@@ -307,4 +309,78 @@ test('a reconnect replays progress, deduplicates live verification and never cro
   const after: VerifyEvent[] = [];
   afterRestart.open(initial.id, 'original').subscribe((event) => after.push(event));
   assert.equal(after.at(-1)?.type, 'result');
+});
+
+test('custom payment documents survive version edits and stay outside public calls', async () => {
+  const db = new Store(':memory:');
+  const input = { supplierName: 'Private Example', invoiceName: '', amountCents: 184_072, scenario: 'match' as const,
+    kind: 'Receipt' as const, purpose: 'Private equipment serial WDX-114', reference: 'PRIVATE-PO' };
+  const payment = db.createPayment(input);
+  const edited = db.edit(payment.id, 212_300, 'on_file');
+  assert.deepEqual(db.document(edited.id), { kind: input.kind, purpose: input.purpose, reference: input.reference });
+  const run = await verify(edited.id, ignored, db, { claude: async () => { throw Error('Custom payment reached Claude'); } });
+  assert.equal(run.decision, 'ready');
+  assert.ok(run.events.every((event) => event.kind === 'local'));
+  assert.ok(!JSON.stringify(run).includes(input.purpose));
+});
+
+test('exceptions rotate among five approvers, restrict decisions to the assignee and record independent verification', async () => {
+  const db = new Store(':memory:');
+  const cases = Array.from({ length: 5 }, (_, index) => db.createPayment({ supplierName: `Demo ${index}`,
+    invoiceName: '', amountCents: 10000, scenario: 'changed', kind: 'Purchase order', purpose: 'Test', reference: 'PO-1' }));
+  const runs = await Promise.all(cases.map((version) => verify(version.id, ignored, db)));
+  const assigned = new Set(runs.map((run) => run.manualReview?.approverId));
+  assert.deepEqual(assigned, new Set(approvers.map((person) => person.id)));
+  const [run] = runs;
+  const id = run.manualReview!.approverId;
+  assert.throws(() => db.decide(run.versionId, approvers.find((person) => person.id !== id)!.id, 'declined', 'Test', false), /assigned/);
+  assert.throws(() => db.decide(run.versionId, id, 'approved', 'Reviewed', false), /independent verification/);
+  const outcome = db.decide(run.versionId, id, 'approved', 'Reviewed', true);
+  assert.match(outcome.reason!, /destination verification attested/);
+  assert.equal(db.run(run.id)?.manualReview?.state, 'approved');
+  assert.equal(db.run(run.id)?.decision, 'hold');
+  await assert.rejects(verify(run.versionId, ignored, db), /new payment version/);
+});
+
+test('website research requires a result-backed citation and sends only reviewed names', async () => {
+  let calls = 0;
+  const requested = 'https://www.denvertent.com/';
+  const fetcher: typeof fetch = async (_url, init) => {
+    calls++;
+    const body = JSON.parse(String(init?.body));
+    assert.match(body.messages[0].content, /^Denver Tent Company, Colorado/);
+    assert.doesNotMatch(String(init?.body), /230000000|910027418842|Riley Morgan/);
+    return Response.json({ content: [
+      { type: 'web_search_tool_result', content: [{ url: requested }] },
+      { type: 'text', citations: [{ type: 'web_search_result_location', url: 'https://unrelated.org/' }, { type: 'web_search_result_location', url: requested }] },
+    ] });
+  };
+  assert.equal((await discoverWebsite('hummer', fetcher, config)).evidence.url, requested);
+  assert.equal((await discoverWebsite('custom-payee', fetcher, config)).evidence.url, undefined);
+  assert.equal(calls, 1);
+});
+
+test('paced streams keep checks sequential while different payments can run together', async () => {
+  const db = new Store(':memory:');
+  const versions = db.versions().filter((version) => ['acme', 'affiliate'].includes(version.caseId));
+  const sessions = new ReviewSessions(db, (id, emit, runId) => verify(id, emit, db, { claude: offline }, runId), () => 24);
+  await Promise.all(versions.map(async (version) => {
+    const samples: [string, string, number][] = [];
+    const finished = Promise.withResolvers<void>();
+    sessions.open(version.id).subscribe((event) => {
+      if (event.type === 'progress') samples.push([event.value.checkId, event.value.state, performance.now()]);
+      if (event.type === 'result') finished.resolve();
+      if (event.type === 'error') finished.reject(new Error(event.value));
+    });
+    await finished.promise;
+    assert.equal(samples.length, 6);
+    for (let index = 0; index < samples.length; index += 2) {
+      const [check, state, started] = samples[index];
+      const [completed, result, ended] = samples[index + 1];
+      assert.equal(completed, check);
+      assert.equal(state, 'pending');
+      assert.notEqual(result, 'pending');
+      assert.ok(ended - started >= 19);
+    }
+  }));
 });

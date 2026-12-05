@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { setTimeout as delay } from 'node:timers/promises';
 import { store, verify } from './service.ts';
 import { DeskError, type Store } from './store.ts';
 import type { Run, VerifyEvent } from './types';
@@ -41,10 +42,12 @@ export class ReviewSessions {
   private active = new Map<string, ReviewSession>();
   private db: Pick<Store, 'version' | 'run'>;
   private runReview: RunReview;
+  private dwell?: () => number;
 
-  constructor(db: Pick<Store, 'version' | 'run'>, runReview: RunReview) {
+  constructor(db: Pick<Store, 'version' | 'run'>, runReview: RunReview, dwell?: () => number) {
     this.db = db;
     this.runReview = runReview;
+    this.dwell = dwell;
   }
 
   open(versionId: string, requestedId: string = randomUUID()): ReviewSession {
@@ -76,11 +79,40 @@ export class ReviewSessions {
     const session = new ReviewSession(requestedId, versionId);
     this.sessions.set(requestedId, session);
     this.active.set(versionId, session);
-    const complete = (event: VerifyEvent) => {
+    let pacing = Promise.resolve();
+    let showUntil = 0;
+    let pending: string | undefined;
+    let sequence = 0;
+    const emit = (event: VerifyEvent) => {
+      if (!this.dwell) { session.publish(event); return; }
+      pacing = pacing.then(async () => {
+        if (event.type === 'progress') {
+          const step = event.value;
+          if (step.state === 'pending') {
+            pending = step.checkId;
+            showUntil = performance.now() + this.dwell!();
+          } else {
+            if (pending !== step.checkId) {
+              showUntil = performance.now() + this.dwell!();
+              session.publish({ type: 'progress', value: { ...step, sequence: ++sequence, state: 'pending', text: `Checking ${step.source}`,
+                at: new Date().toISOString(), elapsedMs: undefined, evidence: undefined } });
+            }
+            const remaining = Math.ceil(showUntil - performance.now());
+            if (remaining > 0) await delay(remaining);
+            pending = undefined;
+          }
+          session.publish({ type: 'progress', value: { ...step, sequence: ++sequence } });
+        } else {
+          session.publish(event);
+        }
+      });
+    };
+    const complete = async (event: VerifyEvent) => {
+      await pacing;
       this.active.delete(versionId);
       session.publish(event);
     };
-    void Promise.resolve().then(() => this.runReview(versionId, (event) => session.publish(event), requestedId)).then(
+    void Promise.resolve().then(() => this.runReview(versionId, emit, requestedId)).then(
       (result) => complete({ type: 'result', value: result }),
       (error: unknown) => complete({ type: 'error', value: error instanceof DeskError ? error.message : 'Treasury could not finish this review. Verify again.' }),
     );
@@ -89,4 +121,5 @@ export class ReviewSessions {
 }
 
 let localSessions: ReviewSessions | undefined;
-export const reviewSessions = () => localSessions ??= new ReviewSessions(store(), (versionId, emit, runId) => verify(versionId, emit, store(), {}, runId));
+export const reviewSessions = () => localSessions ??= new ReviewSessions(store(),
+  (versionId, emit, runId) => verify(versionId, emit, store(), {}, runId), () => 1000 + Math.floor(Math.random() * 1001));

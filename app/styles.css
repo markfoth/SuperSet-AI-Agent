@@ -18,12 +18,12 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 320px; }
-button, input, select { font: inherit; }
+button, input, select, textarea { font: inherit; }
 h1, h2, h3, p, dl, dd, ul { margin: 0; }
 button { cursor: pointer; }
 button:disabled { cursor: default; }
 button, a { -webkit-tap-highlight-color: transparent; }
-button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid #0078a6; outline-offset: 3px; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid #0078a6; outline-offset: 3px; }
 h1:focus { outline: none; }
 svg { flex: none; }
 code, time, .amount { font-variant-numeric: tabular-nums; }
@@ -178,6 +178,52 @@ html:has(dialog[open]) { overflow: hidden; }
 .select-wrap svg { justify-self: end; margin-right: 12px; pointer-events: none; }
 .presenter-section { border-top: 1px solid var(--line); margin-top: 22px; padding-top: 14px; }
 .reset-buttons { display: flex; gap: 12px; margin-top: 8px; }
+.tracker-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--muted); margin-top: 12px; font-size: .875rem; }
+.tracker-meta > span:first-child { display: flex; align-items: center; gap: 7px; }
+.tracker-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.tracker-heading h1 { margin-top: 9px; }
+.tracker-heading .subtitle { margin-bottom: 18px; }
+.tracker-heading .primary { white-space: nowrap; }
+.tracker-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 4px 0 18px; }
+.tracker-stats > * { border-radius: 9px; background: var(--paper); border: 1px solid var(--line); padding: 13px 15px; color: var(--ink); text-align: left; }
+.tracker-stats button { background: var(--soft-blue); }
+.tracker-stats button:hover { border-color: var(--blue); }
+.tracker-stats span { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: .9rem; }
+.tracker-stats strong { display: block; margin-top: 5px; font-size: 1.55rem; font-variant-numeric: tabular-nums; }
+.tracker-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; }
+.tracker-toolbar h2, .approval-list h2 { font-size: 1.15rem; }
+.tracker-toolbar h2 small { margin-left: 5px; color: var(--muted); font-weight: 500; }
+.tracker-toolbar > div { display: flex; gap: 8px; flex-wrap: wrap; }
+.tracker-table { width: 100%; border-collapse: collapse; text-align: left; }
+.tracker-table th { font-size: .875rem; color: var(--muted); font-weight: 650; background: #eff4f8; }
+.tracker-table th, .tracker-table td { padding: 11px 12px; border-top: 1px solid var(--line); }
+.tracker-table th:first-child, .tracker-table td:first-child { width: 42px; padding-left: 17px; }
+.tracker-table th:last-child, .tracker-table td:last-child { width: 80px; padding-right: 17px; }
+.tracker-table td small, .approval-row small { display: block; color: var(--muted); margin-top: 4px; }
+.tracker-table tr:hover td { background: #f8fbfc; }
+.tracker-amount { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.payment-name { display: block; text-align: left; border: 0; background: transparent; font-weight: 700; color: var(--blue); padding: 0; }
+.payment-name:hover { text-decoration: underline; text-underline-offset: 3px; }
+.tracker-sheet input[type='checkbox'], .manual-attest input { accent-color: var(--blue); width: 17px; height: 17px; margin: 0; cursor: pointer; }
+.tracker-mobile { display: none; }
+.batch-runs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.batch-runs button { flex-direction: column; align-items: flex-start; gap: 3px; font-size: .875rem; }
+.batch-runs button[aria-current] { background: var(--soft-blue); border-color: var(--blue); }
+.batch-runs button span { color: var(--muted); font-weight: 450; }
+.check-links { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.approval-team, .approval-list, .auxiliary-card { display: grid; gap: 9px; padding: 15px 17px; margin: 0 0 16px; }
+.approval-team label, .auxiliary-card h2 { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.approval-team select, .presenter-form textarea { width: 100%; border: 1px solid #aabcc9; border-radius: 7px; color: var(--ink); background: #f9fbfc; padding: 9px 11px; }
+.approval-team p, .approval-list p, .auxiliary-card p { color: var(--muted); font-size: .9375rem; line-height: 1.45; }
+.approval-row { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto auto; align-items: center; gap: 10px; border: 0; border-top: 1px solid var(--line); background: var(--paper); color: var(--ink); text-align: left; padding: 12px 0; }
+.approval-row:hover { background: var(--canvas); }
+.auxiliary-card { margin: 12px 0 0; gap: 6px; }
+.auxiliary-card > :is(.secondary, .text-link) { justify-self: start; }
+.auxiliary-card h2 { font-size: 1.025rem; }
+.approval-reason { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.45; }
+.document-purpose { margin: 12px 0 6px; }
+.manual-attest { display: flex; align-items: flex-start; gap: 8px; line-height: 1.4; }
+.manual-attest input { min-width: 17px; margin-top: 2px; }
 
 @media (max-width: 660px) {
   .masthead-inner { gap: 8px; min-height: 56px; }
@@ -201,6 +247,18 @@ html:has(dialog[open]) { overflow: hidden; }
   .decision-links { gap: 12px; }
   .decision-links > button + button { padding-left: 12px; }
   .drawer { inset: 0; width: 100vw; max-width: none; border-left: 0; }
+  .tracker-heading { align-items: flex-start; flex-direction: column; gap: 0; margin-bottom: 12px; }
+  .tracker-heading .subtitle { margin-bottom: 9px; }
+  .tracker-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tracker-stats button { grid-column: span 2; }
+  .tracker-toolbar { align-items: stretch; flex-direction: column; }
+  .tracker-scroll { display: none; }
+  .tracker-mobile { display: block; }
+  .tracker-mobile article { display: grid; grid-template-columns: 19px minmax(0, 1fr) 24px; align-items: center; gap: 9px; padding: 11px 12px; border-top: 1px solid var(--line); }
+  .tracker-mobile p { font-size: .875rem; color: var(--muted); margin-top: 3px; }
+  .approval-row { grid-template-columns: 22px minmax(0, 1fr) 17px; }
+  .approval-row .state { grid-column: 2; grid-row: 2; justify-self: start; }
+  .approval-row > svg:last-child { grid-column: 3; grid-row: 1 / span 2; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pending-ring { animation: none; opacity: 1; }
