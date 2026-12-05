@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import recordedReview from './acme-replay.json' with { type: 'json' };
 import { claudeConfig, comparePayload, investigate } from './claude.ts';
 import { caseCard, demoAccount, supplierFor, suppliers } from './fixtures.ts';
+import { isRealCase, realActionDetails, realCaseCards, verifyReal } from './real-cases.ts';
 import { getRegistration, getTradeName, type TradeNameLookup } from './registry.ts';
 import { casePayload, compareDestination, createReview, factualFinding } from './rules.ts';
 import { Store } from './store.ts';
@@ -13,13 +14,14 @@ export const store = () => localStore ??= new Store();
 const replay = { ...recordedReview, id: 'acme-offline-replay', versionId: 'replay' } as Run;
 
 export function desk(): Desk {
-  return { cases: suppliers.map(caseCard), versions: store().versions(), runs: store().runs(), replay, claudeConfigured: Boolean(claudeConfig()) };
+  return { cases: [...suppliers.map(caseCard), ...realCaseCards()], versions: store().versions(), runs: store().runs(), replay, claudeConfigured: Boolean(claudeConfig()) };
 }
 
 export async function verify(versionId: string, emit: (event: VerifyEvent) => void, db = store(), {
   registry = getRegistration, tradeRegistry = getTradeName, claude = investigate,
 } = {}, runId: string = randomUUID()): Promise<Run> {
   const version = db.version(versionId);
+  if (isRealCase(version.caseId)) return verifyReal(version, emit, db, runId);   // real companies, live registries: lib/engine.ts
   const supplier = supplierFor(version.caseId);
   const account = demoAccount(supplier, version);
   const progress: CheckProgress[] = [];
@@ -100,6 +102,7 @@ export async function verify(versionId: string, emit: (event: VerifyEvent) => vo
 
 export function act(runId: string, db = store()): LocalAction {
   return db.act(runId, (run, version) => {
+    if (isRealCase(version.caseId)) return { id: randomUUID(), createdAt: new Date().toISOString(), kind: run.action, details: realActionDetails(run) };
     const supplier = supplierFor(version.caseId);
     const details = {
       exception: run.explanation.map((item) => item.text),

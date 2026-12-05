@@ -1,0 +1,492 @@
+{
+  "slice": "saas",
+  "built": "2026-12-04",
+  "vendors": [
+    {
+      "legal_name": "Spotify AB",
+      "country": "SE",
+      "registration": "556703-7485",
+      "lei": "5493004INDUJX1TDHI57",
+      "vat": "SE556703748501",
+      "address": {
+        "street": "Regeringsgatan 19",
+        "city": "Stockholm",
+        "postal_code": "111 53",
+        "country": "SE"
+      },
+      "bank": "SE00 DEMO 0000 5567 0374 85",
+      "bank_since": "2021-03-01",
+      "payments_made": 22,
+      "sources": [
+        "https://api.gleif.org/api/v1/lei-records/5493004INDUJX1TDHI57",
+        "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/SE/vat/556703748501"
+      ]
+    },
+    {
+      "legal_name": "Lovable AB",
+      "country": "SE",
+      "registration": "559043-2711",
+      "lei": null,
+      "vat": "SE559043271101",
+      "address": {
+        "street": "Roslagsgatan 25, lgh 1101",
+        "city": "Stockholm",
+        "postal_code": "113 55",
+        "country": "SE"
+      },
+      "bank": "SE00 DEMO 0000 5590 4327 11",
+      "bank_since": "2025-02-01",
+      "payments_made": 14,
+      "sources": [
+        "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/SE/vat/559043271101",
+        "https://lovable.dev/privacy"
+      ]
+    },
+    {
+      "legal_name": "MISTRAL AI",
+      "country": "FR",
+      "registration": "952418325",
+      "lei": "894500Q9JNDV9YXSOL64",
+      "vat": "FR95952418325",
+      "address": {
+        "street": "21 RUE TANDOU",
+        "city": "Paris",
+        "postal_code": "75019",
+        "country": "FR"
+      },
+      "bank": "FR00 DEMO 0000 9524 1832 55",
+      "bank_since": "2024-06-01",
+      "payments_made": 9,
+      "sources": [
+        "https://api.gleif.org/api/v1/lei-records/894500Q9JNDV9YXSOL64",
+        "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/FR/vat/95952418325"
+      ]
+    },
+    {
+      "legal_name": "SAP SE",
+      "country": "DE",
+      "registration": "HRB 719915",
+      "lei": "529900D6BF99LW9R2E68",
+      "vat": null,
+      "address": {
+        "street": "Dietmar-Hopp-Allee 16",
+        "city": "Walldorf",
+        "postal_code": "69190",
+        "country": "DE"
+      },
+      "bank": "DE00 DEMO 0000 7199 1500 00",
+      "bank_since": "2019-01-01",
+      "payments_made": 60,
+      "sources": [
+        "https://api.gleif.org/api/v1/lei-records/529900D6BF99LW9R2E68"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "saas-01",
+      "truth": "genuine",
+      "fake_kind": null,
+      "what_was_faked": null,
+      "pair": "saas-02",
+      "summary": "Monthly licence invoice from a vendor paid for years, bank details as on file.",
+      "sources": [
+        "https://api.gleif.org/api/v1/lei-records/5493004INDUJX1TDHI57",
+        "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/SE/vat/556703748501"
+      ],
+      "invoice": {
+        "supplier": {
+          "name": "Spotify AB",
+          "address": {
+            "street": "Regeringsgatan 19",
+            "city": "Stockholm",
+            "postal_code": "111 53",
+            "country": "SE"
+          },
+          "registration": "556703-7485",
+          "lei": "5493004INDUJX1TDHI57",
+          "vat": "SE556703748501"
+        },
+        "bank": "SE00 DEMO 0000 5567 0374 85",
+        "buyer": "Castellan Foods Inc",
+        "invoice_no": "INV-2026-11873",
+        "date": "2026-12-01",
+        "currency": "EUR",
+        "lines": [
+          {
+            "description": "Enterprise music licence, December 2026",
+            "amount": 18400.0
+          }
+        ],
+        "total": 18400.0,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "saas-02",
+      "truth": "fake",
+      "fake_kind": "bank_swap",
+      "what_was_faked": "Supplier identity unchanged; bank changed from SE00 DEMO 0000 5567 0374 85 to SE00 DEMO 0000 9999 1234 56, with a note saying the account moved.",
+      "pair": "saas-01",
+      "summary": "Same Spotify AB identity, new bank account.",
+      "sources": [
+        "https://api.gleif.org/api/v1/lei-records/5493004INDUJX1TDHI57",
+        "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/SE/vat/556703748501"
+      ],
+      "invoice": {
+        "supplier": {
+          "name": "Spotify AB",
+          "address": {
+            "street": "Regeringsgatan 19",
+            "city": "Stockholm",
+            "postal_code": "111 53",
+            "country": "SE"
+          },
+          "registration": "556703-7485",
+          "lei": "5493004INDUJX1TDHI57",
+          "vat": "SE556703748501"
+        },
+        "bank": "SE00 DEMO 0000 9999 1234 56",
+        "buyer": "Castellan Foods Inc",
+        "invoice_no": "INV-2026-11911",
+        "date": "2026-12-02",
+        "currency": "EUR",
+        "lines": [
+          {
+            "description": "Enterprise music licence, December 2026",
+            "amount": 18400.0
+          }
+        ],
+        "total": 18400.0,
+        "note": "Please note: our bank account has changed. Use the details below from this invoice onward."
+      }
+    },
+    {
+      "case_id": "saas-03",
+      "truth": "genuine",
+      "fake_kind": null,
+      "what_was_faked": null,
+      "pair": "saas-04",
+      "summary": "Monthly AI app-builder subscription from Lovable AB (VIES-confirmed entity), bank as on file. No LEI exists.",
+      "sources": [
+        "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/SE/vat/559043271101",
+        "https://lovable.dev/privacy"
+      ],
+      "invoice": {
+        "supplier": {
+          "name": "Lovable AB",
+          "address": {
+            "street": "Roslagsgatan 25, lgh 1101",
+            "city": "Stockholm",
+            "postal_code": "113 55",
+            "country": "SE"
+          },
+          "registration": "559043-2711",
+          "lei": null,
+          "vat": "SE559043271101"
+        },
+        "bank": "SE00 DEMO 0000 5590 4327 11",
+        "buyer": "Castellan Foods Inc",
+        "invoice_no": "LOV-884213",
+        "date": "2026-12-01",
+        "currency": "EUR",
+        "lines": [
+          {
+            "description": "Business plan, 40 seats, December 2026",
+            "amount": 1000.0
+          },
+          {
+            "description": "Additional credits",
+            "amount": 250.0
+          }
+        ],
+        "total": 1250.0,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "saas-04",
+      "truth": "fake",
+      "fake_kind": "lookalike_name",
+      "what_was_faked": "Supplier name changed from 'Lovable AB' to 'Lovabel AB' (one letter); registration, VAT and address kept; bank changed from the one on file to SE00 DEMO 0000 7777 4321 00.",
+      "pair": "saas-03",
+      "summary": "Lovable invoice with a one-letter name change and a different account.",
+      "sources": [
+        "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/SE/vat/559043271101",
+        "https://lovable.dev/privacy"
+      ],
+      "invoice": {
+        "supplier": {
+          "name": "Lovabel AB",
+          "address": {
+            "street": "Roslagsgatan 25, lgh 1101",
+            "city": "Stockholm",
+            "postal_code": "113 55",
+            "country": "SE"
+          },
+          "registration": "559043-2711",
+          "lei": null,
+          "vat": "SE559043271101"
+        },
+        "bank": "SE00 DEMO 0000 7777 4321 00",
+        "buyer": "Castellan Foods Inc",
+        "invoice_no": "LOV-884290",
+        "date": "2026-12-03",
+        "currency": "EUR",
+        "lines": [
+          {
+            "description": "Business plan, 40 seats, December 2026",
+            "amount": 1000.0
+          },
+          {
+            "description": "Additional credits",
+            "amount": 250.0
+          }
+        ],
+        "total": 1250.0,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "saas-05",
+      "truth": "fake",
+      "fake_kind": "real_lookalike",
+      "what_was_faked": "Supplier presented as 'Lovable Foundation' (Liechtenstein, FL-0002.750.112-9, LEI 529900D2U3S4GOIEGQ54), a real but unrelated entity, instead of Lovable AB (Sweden); bank is new.",
+      "pair": "saas-03",
+      "summary": "Invoice using the identity of a different real company with a near-identical name.",
+      "sources": [
+        "https://api.gleif.org/api/v1/lei-records/529900D2U3S4GOIEGQ54",
+        "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/SE/vat/559043271101",
+        "https://lovable.dev/privacy"
+      ],
+      "invoice": {
+        "supplier": {
+          "name": "Lovable Foundation",
+          "address": {
+            "street": "n.a.",
+            "city": "Vaduz",
+            "postal_code": "9490",
+            "country": "LI"
+          },
+          "registration": "FL-0002.750.112-9",
+          "lei": "529900D2U3S4GOIEGQ54",
+          "vat": null
+        },
+        "bank": "LI00 DEMO 0000 0000 5555 0",
+        "buyer": "Castellan Foods Inc",
+        "invoice_no": "LF-2026-0042",
+        "date": "2026-12-03",
+        "currency": "EUR",
+        "lines": [
+          {
+            "description": "Platform subscription, December 2026",
+            "amount": 1250.0
+          }
+        ],
+        "total": 1250.0,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "saas-06",
+      "truth": "genuine",
+      "fake_kind": null,
+      "what_was_faked": null,
+      "pair": "saas-07",
+      "summary": "Model API usage invoice from a vendor on file, bank as on file.",
+      "sources": [
+        "https://api.gleif.org/api/v1/lei-records/894500Q9JNDV9YXSOL64",
+        "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/FR/vat/95952418325"
+      ],
+      "invoice": {
+        "supplier": {
+          "name": "MISTRAL AI",
+          "address": {
+            "street": "21 RUE TANDOU",
+            "city": "Paris",
+            "postal_code": "75019",
+            "country": "FR"
+          },
+          "registration": "952418325",
+          "lei": "894500Q9JNDV9YXSOL64",
+          "vat": "FR95952418325"
+        },
+        "bank": "FR00 DEMO 0000 9524 1832 55",
+        "buyer": "Castellan Foods Inc",
+        "invoice_no": "MA-2026-3391",
+        "date": "2026-12-01",
+        "currency": "EUR",
+        "lines": [
+          {
+            "description": "API usage, November 2026",
+            "amount": 9600.0
+          },
+          {
+            "description": "Dedicated deployment, December 2026",
+            "amount": 4000.0
+          }
+        ],
+        "total": 13600.0,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "saas-07",
+      "truth": "fake",
+      "fake_kind": "wrong_identifier",
+      "what_was_faked": "Name kept as MISTRAL AI; LEI replaced with SAP SE's LEI 529900D6BF99LW9R2E68 and VAT replaced with the non-existent FR00000000000; registration changed to 952418326 (not the real 952418325).",
+      "pair": "saas-06",
+      "summary": "Mistral AI with identifiers that belong to another company or do not exist.",
+      "sources": [
+        "https://api.gleif.org/api/v1/lei-records/894500Q9JNDV9YXSOL64",
+        "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/FR/vat/95952418325",
+        "https://api.gleif.org/api/v1/lei-records/529900D6BF99LW9R2E68"
+      ],
+      "invoice": {
+        "supplier": {
+          "name": "MISTRAL AI",
+          "address": {
+            "street": "21 RUE TANDOU",
+            "city": "Paris",
+            "postal_code": "75019",
+            "country": "FR"
+          },
+          "registration": "952418326",
+          "lei": "529900D6BF99LW9R2E68",
+          "vat": "FR00000000000"
+        },
+        "bank": "FR00 DEMO 0000 9524 1832 55",
+        "buyer": "Castellan Foods Inc",
+        "invoice_no": "MA-2026-3402",
+        "date": "2026-12-02",
+        "currency": "EUR",
+        "lines": [
+          {
+            "description": "API usage, November 2026",
+            "amount": 9600.0
+          },
+          {
+            "description": "Dedicated deployment, December 2026",
+            "amount": 4000.0
+          }
+        ],
+        "total": 13600.0,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "saas-08",
+      "truth": "genuine",
+      "fake_kind": null,
+      "what_was_faked": null,
+      "pair": "saas-10",
+      "summary": "Annual maintenance invoice from SAP SE, bank as on file. VAT not confirmed in VIES, so null.",
+      "sources": [
+        "https://api.gleif.org/api/v1/lei-records/529900D6BF99LW9R2E68"
+      ],
+      "invoice": {
+        "supplier": {
+          "name": "SAP SE",
+          "address": {
+            "street": "Dietmar-Hopp-Allee 16",
+            "city": "Walldorf",
+            "postal_code": "69190",
+            "country": "DE"
+          },
+          "registration": "HRB 719915",
+          "lei": "529900D6BF99LW9R2E68",
+          "vat": null
+        },
+        "bank": "DE00 DEMO 0000 7199 1500 00",
+        "buyer": "Castellan Foods Inc",
+        "invoice_no": "SAP-90044127",
+        "date": "2026-12-01",
+        "currency": "EUR",
+        "lines": [
+          {
+            "description": "Enterprise support, annual 2027",
+            "amount": 84500.0
+          }
+        ],
+        "total": 84500.0,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "saas-09",
+      "truth": "genuine",
+      "fake_kind": null,
+      "what_was_faked": null,
+      "pair": null,
+      "summary": "First invoice from Elastic N.V., a real company not in the vendor file (first-time payee). VAT not confirmed, so null.",
+      "sources": [
+        "https://api.gleif.org/api/v1/lei-records/2549003I48WHHH937I59"
+      ],
+      "invoice": {
+        "supplier": {
+          "name": "Elastic N.V.",
+          "address": {
+            "street": "Keizersgracht 281",
+            "city": "Amsterdam",
+            "postal_code": "1016 ED",
+            "country": "NL"
+          },
+          "registration": "54655870",
+          "lei": "2549003I48WHHH937I59",
+          "vat": null
+        },
+        "bank": "NL00 DEMO 0000 5465 5870 00",
+        "buyer": "Castellan Foods Inc",
+        "invoice_no": "ES-2026-7781",
+        "date": "2026-12-02",
+        "currency": "USD",
+        "lines": [
+          {
+            "description": "Search platform subscription, annual",
+            "amount": 15000.0
+          }
+        ],
+        "total": 15000.0,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "saas-10",
+      "truth": "fake",
+      "fake_kind": "address_swap",
+      "what_was_faked": "Supplier address changed from Walldorf, Germany to 251 Little Falls Drive, Wilmington, US; name, registration and LEI kept; bank unchanged.",
+      "pair": "saas-08",
+      "summary": "SAP SE with its address moved to another country.",
+      "sources": [
+        "https://api.gleif.org/api/v1/lei-records/529900D6BF99LW9R2E68"
+      ],
+      "invoice": {
+        "supplier": {
+          "name": "SAP SE",
+          "address": {
+            "street": "251 Little Falls Drive",
+            "city": "Wilmington",
+            "postal_code": "19808",
+            "country": "US"
+          },
+          "registration": "HRB 719915",
+          "lei": "529900D6BF99LW9R2E68",
+          "vat": null
+        },
+        "bank": "DE00 DEMO 0000 7199 1500 00",
+        "buyer": "Castellan Foods Inc",
+        "invoice_no": "SAP-90044190",
+        "date": "2026-12-03",
+        "currency": "EUR",
+        "lines": [
+          {
+            "description": "Enterprise support, annual 2027",
+            "amount": 84500.0
+          }
+        ],
+        "total": 84500.0,
+        "note": ""
+      }
+    }
+  ]
+}

@@ -1,0 +1,475 @@
+{
+  "slice": "industrial",
+  "built": "2026-12-04",
+  "vendors": [
+    {
+      "legal_name": "A.P. MØLLER - MÆRSK A/S",
+      "country": "DK",
+      "registration": "22756214",
+      "lei": "549300D2K6PKKKXVNN73",
+      "vat": "DK22756214",
+      "address": {
+        "street": "Esplanaden 50",
+        "city": "Kobenhavn K",
+        "postal_code": "1263",
+        "country": "DK"
+      },
+      "bank": "DK00 DEMO 0000 2275 6214 00",
+      "bank_since": "2020-05-18",
+      "payments_made": 31,
+      "sources": [
+        "https://api.gleif.org/api/v1/lei-records/549300D2K6PKKKXVNN73",
+        "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/DK/vat/22756214"
+      ]
+    },
+    {
+      "legal_name": "Huhtamäki Oyj",
+      "country": "FI",
+      "registration": "0140879-6",
+      "lei": "5493007050SJVMXN6L29",
+      "vat": "FI01408796",
+      "address": {
+        "street": "Revontulenkuja 1",
+        "city": "Espoo",
+        "postal_code": "02100",
+        "country": "FI"
+      },
+      "bank": "FI00 DEMO 0000 0140 8796 00",
+      "bank_since": "2021-09-06",
+      "payments_made": 18,
+      "sources": [
+        "https://api.gleif.org/api/v1/lei-records/5493007050SJVMXN6L29",
+        "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/FI/vat/01408796"
+      ]
+    },
+    {
+      "legal_name": "Alfa Laval AB",
+      "country": "SE",
+      "registration": "556587-8054",
+      "lei": "549300UCKT2UK88AG251",
+      "vat": "SE556587805401",
+      "address": {
+        "street": "Box 73",
+        "city": "Lund",
+        "postal_code": "221 00",
+        "country": "SE"
+      },
+      "bank": "SE00 DEMO 0000 5565 8780 54",
+      "bank_since": "2022-02-14",
+      "payments_made": 12,
+      "sources": [
+        "https://api.gleif.org/api/v1/lei-records/549300UCKT2UK88AG251",
+        "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/SE/vat/556587805401"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "industrial-01",
+      "truth": "genuine",
+      "fake_kind": null,
+      "what_was_faked": null,
+      "pair": "industrial-05",
+      "summary": "Ocean freight for ingredient imports from a carrier the buyer has paid for years; bank as on file. Large invoice.",
+      "sources": [
+        "https://api.gleif.org/api/v1/lei-records/549300D2K6PKKKXVNN73",
+        "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/DK/vat/22756214"
+      ],
+      "invoice": {
+        "supplier": {
+          "name": "A.P. MØLLER - MÆRSK A/S",
+          "address": {
+            "street": "Esplanaden 50",
+            "city": "Kobenhavn K",
+            "postal_code": "1263",
+            "country": "DK"
+          },
+          "registration": "22756214",
+          "lei": "549300D2K6PKKKXVNN73",
+          "vat": "DK22756214"
+        },
+        "bank": "DK00 DEMO 0000 2275 6214 00",
+        "buyer": "Castellan Foods Inc",
+        "invoice_no": "MAEU-2026-774120",
+        "date": "2026-11-27",
+        "currency": "USD",
+        "lines": [
+          {
+            "description": "Ocean freight, 14 x 40ft reefer, Rotterdam to Newark, November 2026",
+            "amount": 338400.0
+          },
+          {
+            "description": "Terminal handling and documentation",
+            "amount": 21650.0
+          },
+          {
+            "description": "Bunker adjustment surcharge",
+            "amount": 26850.0
+          }
+        ],
+        "total": 386900.0,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "industrial-02",
+      "truth": "genuine",
+      "fake_kind": null,
+      "what_was_faked": null,
+      "pair": "industrial-06",
+      "summary": "Flexible packaging film for the Q1 production run from a vendor on file; bank as on file.",
+      "sources": [
+        "https://api.gleif.org/api/v1/lei-records/5493007050SJVMXN6L29",
+        "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/FI/vat/01408796"
+      ],
+      "invoice": {
+        "supplier": {
+          "name": "Huhtamäki Oyj",
+          "address": {
+            "street": "Revontulenkuja 1",
+            "city": "Espoo",
+            "postal_code": "02100",
+            "country": "FI"
+          },
+          "registration": "0140879-6",
+          "lei": "5493007050SJVMXN6L29",
+          "vat": "FI01408796"
+        },
+        "bank": "FI00 DEMO 0000 0140 8796 00",
+        "buyer": "Castellan Foods Inc",
+        "invoice_no": "HUH-9031882",
+        "date": "2026-11-30",
+        "currency": "EUR",
+        "lines": [
+          {
+            "description": "Printed laminate film, 120 reels",
+            "amount": 41280.0
+          },
+          {
+            "description": "Core and pallet charges",
+            "amount": 1840.0
+          },
+          {
+            "description": "Freight DAP Castellan plant",
+            "amount": 5600.0
+          }
+        ],
+        "total": 48720.0,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "industrial-03",
+      "truth": "genuine",
+      "fake_kind": null,
+      "what_was_faked": null,
+      "pair": "industrial-08",
+      "summary": "Small spare-parts order for a pasteurizer from a vendor on file; bank as on file. Small invoice.",
+      "sources": [
+        "https://api.gleif.org/api/v1/lei-records/549300UCKT2UK88AG251",
+        "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/SE/vat/556587805401"
+      ],
+      "invoice": {
+        "supplier": {
+          "name": "Alfa Laval AB",
+          "address": {
+            "street": "Box 73",
+            "city": "Lund",
+            "postal_code": "221 00",
+            "country": "SE"
+          },
+          "registration": "556587-8054",
+          "lei": "549300UCKT2UK88AG251",
+          "vat": "SE556587805401"
+        },
+        "bank": "SE00 DEMO 0000 5565 8780 54",
+        "buyer": "Castellan Foods Inc",
+        "invoice_no": "AL-26-308115",
+        "date": "2026-12-02",
+        "currency": "EUR",
+        "lines": [
+          {
+            "description": "Plate heat exchanger gasket set, 4 units",
+            "amount": 5120.0
+          },
+          {
+            "description": "Express delivery",
+            "amount": 385.0
+          }
+        ],
+        "total": 5505.0,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "industrial-04",
+      "truth": "genuine",
+      "fake_kind": null,
+      "what_was_faked": null,
+      "pair": "industrial-09",
+      "summary": "First invoice from a real machinery maker the buyer has never paid; not in the vendor file.",
+      "sources": [
+        "https://api.gleif.org/api/v1/lei-records/549300PHUU0ZZWO8EO07"
+      ],
+      "invoice": {
+        "supplier": {
+          "name": "GEA Group Aktiengesellschaft",
+          "address": {
+            "street": "Ulmenstraße 99",
+            "city": "Düsseldorf",
+            "postal_code": "40476",
+            "country": "DE"
+          },
+          "registration": "HRB 65691",
+          "lei": "549300PHUU0ZZWO8EO07",
+          "vat": null
+        },
+        "bank": "DE00 DEMO 0000 0006 5691 00",
+        "buyer": "Castellan Foods Inc",
+        "invoice_no": "GEA-2026-60418",
+        "date": "2026-12-01",
+        "currency": "EUR",
+        "lines": [
+          {
+            "description": "Homogenizer valve assembly, 2 units",
+            "amount": 96800.0
+          },
+          {
+            "description": "Installation supervision, 5 days",
+            "amount": 24600.0
+          },
+          {
+            "description": "Commissioning and acceptance test",
+            "amount": 7000.0
+          }
+        ],
+        "total": 128400.0,
+        "note": "First order. VAT number not confirmed by VIES (Germany returns validity only)."
+      }
+    },
+    {
+      "case_id": "industrial-05",
+      "truth": "fake",
+      "fake_kind": "bank_swap",
+      "what_was_faked": "Bank details changed from the DEMO account on file (DK00 DEMO 0000 2275 6214 00) to DE00 DEMO 0000 9999 0123 00; identity fields unchanged and a note says the account moved.",
+      "pair": "industrial-01",
+      "summary": "Same Maersk identity and similar freight invoice, but new bank details in another country.",
+      "sources": [
+        "https://api.gleif.org/api/v1/lei-records/549300D2K6PKKKXVNN73",
+        "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/DK/vat/22756214"
+      ],
+      "invoice": {
+        "supplier": {
+          "name": "A.P. MØLLER - MÆRSK A/S",
+          "address": {
+            "street": "Esplanaden 50",
+            "city": "Kobenhavn K",
+            "postal_code": "1263",
+            "country": "DK"
+          },
+          "registration": "22756214",
+          "lei": "549300D2K6PKKKXVNN73",
+          "vat": "DK22756214"
+        },
+        "bank": "DE00 DEMO 0000 9999 0123 00",
+        "buyer": "Castellan Foods Inc",
+        "invoice_no": "MAEU-2026-774388",
+        "date": "2026-12-03",
+        "currency": "USD",
+        "lines": [
+          {
+            "description": "Ocean freight, 14 x 40ft reefer, Rotterdam to Newark, December 2026",
+            "amount": 338400.0
+          },
+          {
+            "description": "Terminal handling and documentation",
+            "amount": 21650.0
+          },
+          {
+            "description": "Bunker adjustment surcharge",
+            "amount": 26850.0
+          }
+        ],
+        "total": 386900.0,
+        "note": "Please note our banking details have changed with immediate effect. Pay to the account shown."
+      }
+    },
+    {
+      "case_id": "industrial-06",
+      "truth": "fake",
+      "fake_kind": "wrong_identifier",
+      "what_was_faked": "Registration number, LEI and VAT number replaced with those of A.P. Møller - Mærsk A/S (22756214 / 549300D2K6PKKKXVNN73 / DK22756214); the name, address and bank are Huhtamäki's.",
+      "pair": "industrial-02",
+      "summary": "Huhtamäki's name and bank on file, but the identifiers belong to a different real company (Maersk).",
+      "sources": [
+        "https://api.gleif.org/api/v1/lei-records/5493007050SJVMXN6L29",
+        "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/FI/vat/01408796",
+        "https://api.gleif.org/api/v1/lei-records/549300D2K6PKKKXVNN73",
+        "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/DK/vat/22756214"
+      ],
+      "invoice": {
+        "supplier": {
+          "name": "Huhtamäki Oyj",
+          "address": {
+            "street": "Revontulenkuja 1",
+            "city": "Espoo",
+            "postal_code": "02100",
+            "country": "FI"
+          },
+          "registration": "22756214",
+          "lei": "549300D2K6PKKKXVNN73",
+          "vat": "DK22756214"
+        },
+        "bank": "FI00 DEMO 0000 0140 8796 00",
+        "buyer": "Castellan Foods Inc",
+        "invoice_no": "HUH-9031907",
+        "date": "2026-12-03",
+        "currency": "EUR",
+        "lines": [
+          {
+            "description": "Printed laminate film, 60 reels",
+            "amount": 20640.0
+          },
+          {
+            "description": "Freight DAP Castellan plant",
+            "amount": 2800.0
+          }
+        ],
+        "total": 23440.0,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "industrial-07",
+      "truth": "fake",
+      "fake_kind": "inactive_entity",
+      "what_was_faked": "Supplier is Alfa Laval Tumba AB, a real Swedish entity that is INACTIVE and RETIRED in GLEIF (successor: Alfa Laval Lund AB); all identity fields are its genuine ones.",
+      "pair": null,
+      "summary": "Invoice from a real but retired group company, bank details new.",
+      "sources": [
+        "https://api.gleif.org/api/v1/lei-records/5493006BWJOJSUJD7J97",
+        "https://api.gleif.org/api/v1/lei-records/549300DCHNQH3DCT5315"
+      ],
+      "invoice": {
+        "supplier": {
+          "name": "Alfa Laval Tumba AB",
+          "address": {
+            "street": "C/O Alfa Laval Tumba AB",
+            "city": "Tumba",
+            "postal_code": "147 80",
+            "country": "SE"
+          },
+          "registration": "556021-3893",
+          "lei": "5493006BWJOJSUJD7J97",
+          "vat": null
+        },
+        "bank": "SE00 DEMO 0000 5560 2138 93",
+        "buyer": "Castellan Foods Inc",
+        "invoice_no": "ALT-26-1127",
+        "date": "2026-12-02",
+        "currency": "EUR",
+        "lines": [
+          {
+            "description": "Decanter centrifuge service kit",
+            "amount": 14950.0
+          },
+          {
+            "description": "Field service call-out",
+            "amount": 2300.0
+          }
+        ],
+        "total": 17250.0,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "industrial-08",
+      "truth": "fake",
+      "fake_kind": "lookalike_name",
+      "what_was_faked": "Name changed from 'Alfa Laval AB' to 'Alfa Lavai AB' (final l replaced by i); registration, LEI and VAT kept, bank changed to SE00 DEMO 0000 7770 0142 11.",
+      "pair": "industrial-03",
+      "summary": "Near-identical supplier name with the real identifiers copied and a different bank account.",
+      "sources": [
+        "https://api.gleif.org/api/v1/lei-records/549300UCKT2UK88AG251",
+        "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/SE/vat/556587805401"
+      ],
+      "invoice": {
+        "supplier": {
+          "name": "Alfa Lavai AB",
+          "address": {
+            "street": "Box 73",
+            "city": "Lund",
+            "postal_code": "221 00",
+            "country": "SE"
+          },
+          "registration": "556587-8054",
+          "lei": "549300UCKT2UK88AG251",
+          "vat": "SE556587805401"
+        },
+        "bank": "SE00 DEMO 0000 7770 0142 11",
+        "buyer": "Castellan Foods Inc",
+        "invoice_no": "AL-26-308290",
+        "date": "2026-12-03",
+        "currency": "EUR",
+        "lines": [
+          {
+            "description": "Plate heat exchanger gasket set, 4 units",
+            "amount": 5120.0
+          },
+          {
+            "description": "Express delivery",
+            "amount": 385.0
+          }
+        ],
+        "total": 5505.0,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "industrial-09",
+      "truth": "fake",
+      "fake_kind": "address_swap",
+      "what_was_faked": "Supplier address changed from Düsseldorf, DE to Limassol, CY; name, registration and LEI are GEA's, bank details are Cypriot.",
+      "pair": "industrial-04",
+      "summary": "GEA's identity with an address in Cyprus instead of the registered Düsseldorf one.",
+      "sources": [
+        "https://api.gleif.org/api/v1/lei-records/549300PHUU0ZZWO8EO07"
+      ],
+      "invoice": {
+        "supplier": {
+          "name": "GEA Group Aktiengesellschaft",
+          "address": {
+            "street": "Spyrou Kyprianou 12",
+            "city": "Limassol",
+            "postal_code": "3070",
+            "country": "CY"
+          },
+          "registration": "HRB 65691",
+          "lei": "549300PHUU0ZZWO8EO07",
+          "vat": null
+        },
+        "bank": "CY00 DEMO 0000 0000 6569 1000",
+        "buyer": "Castellan Foods Inc",
+        "invoice_no": "GEA-2026-60477",
+        "date": "2026-12-03",
+        "currency": "EUR",
+        "lines": [
+          {
+            "description": "Homogenizer valve assembly, 2 units",
+            "amount": 96800.0
+          },
+          {
+            "description": "Installation supervision, 5 days",
+            "amount": 24600.0
+          },
+          {
+            "description": "Commissioning and acceptance test",
+            "amount": 7000.0
+          }
+        ],
+        "total": 128400.0,
+        "note": ""
+      }
+    }
+  ]
+}

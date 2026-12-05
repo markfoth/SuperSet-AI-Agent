@@ -1,0 +1,468 @@
+{
+  "slice": "traps",
+  "built": "2026-12-04",
+  "vendors": [
+    {
+      "legal_name": "Axfood AB",
+      "country": "SE",
+      "registration": "556542-0824",
+      "lei": "549300QIXCZWZLHE8L05",
+      "vat": "SE556542082401",
+      "address": {
+        "street": "Solnavägen 4",
+        "city": "Stockholm",
+        "postal_code": "107 69",
+        "country": "SE"
+      },
+      "bank": "SE00 DEMO 0000 5565 4208 24",
+      "bank_since": "2019-05-01",
+      "payments_made": 41,
+      "sources": [
+        "https://api.gleif.org/api/v1/lei-records/549300QIXCZWZLHE8L05",
+        "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/SE/vat/556542082401"
+      ]
+    },
+    {
+      "legal_name": "Siemens Energy AB",
+      "country": "SE",
+      "registration": "556606-6048",
+      "lei": "5299009HXESCVHHDV945",
+      "vat": "SE556606604801",
+      "address": {
+        "street": "Slottsvägen 2-6",
+        "city": "Finspång",
+        "postal_code": "612 83",
+        "country": "SE"
+      },
+      "bank": "SE00 DEMO 0000 5566 0660 48",
+      "bank_since": "2021-02-01",
+      "payments_made": 17,
+      "sources": [
+        "https://api.gleif.org/api/v1/lei-records/5299009HXESCVHHDV945",
+        "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/SE/vat/556606604801"
+      ]
+    },
+    {
+      "legal_name": "Truesec Group AB",
+      "country": "SE",
+      "registration": "556690-8074",
+      "lei": "636700G6PVBUWTTU3224",
+      "vat": "SE556690807401",
+      "address": {
+        "street": "Luntmakargatan 18",
+        "city": "Stockholm",
+        "postal_code": "111 37",
+        "country": "SE"
+      },
+      "bank": "SE00 DEMO 0000 5566 9080 74",
+      "bank_since": "2023-09-01",
+      "payments_made": 9,
+      "sources": [
+        "https://api.gleif.org/api/v1/lei-records/636700G6PVBUWTTU3224",
+        "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/SE/vat/556690807401"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "traps-01",
+      "truth": "genuine",
+      "fake_kind": null,
+      "what_was_faked": null,
+      "pair": "traps-05",
+      "summary": "Routine goods invoice from a vendor paid 41 times; bank details match the vendor file.",
+      "sources": [
+        "https://api.gleif.org/api/v1/lei-records/549300QIXCZWZLHE8L05",
+        "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/SE/vat/556542082401"
+      ],
+      "invoice": {
+        "supplier": {
+          "name": "Axfood AB",
+          "address": {
+            "street": "Solnavägen 4",
+            "city": "Stockholm",
+            "postal_code": "107 69",
+            "country": "SE"
+          },
+          "registration": "556542-0824",
+          "lei": "549300QIXCZWZLHE8L05",
+          "vat": "SE556542082401"
+        },
+        "bank": "SE00 DEMO 0000 5565 4208 24",
+        "buyer": "Castellan Foods Inc",
+        "invoice_no": "AX-2026-80412",
+        "date": "2026-12-01",
+        "currency": "SEK",
+        "lines": [
+          {
+            "description": "Wholesale grocery supply, November 2026",
+            "amount": 284500.0
+          },
+          {
+            "description": "Freight surcharge",
+            "amount": 6200.0
+          }
+        ],
+        "total": 290700.0,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "traps-02",
+      "truth": "genuine",
+      "fake_kind": null,
+      "what_was_faked": null,
+      "pair": "traps-06",
+      "summary": "Spare-parts invoice from a vendor on file; everything matches the registry and vendor file.",
+      "sources": [
+        "https://api.gleif.org/api/v1/lei-records/5299009HXESCVHHDV945",
+        "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/SE/vat/556606604801"
+      ],
+      "invoice": {
+        "supplier": {
+          "name": "Siemens Energy AB",
+          "address": {
+            "street": "Slottsvägen 2-6",
+            "city": "Finspång",
+            "postal_code": "612 83",
+            "country": "SE"
+          },
+          "registration": "556606-6048",
+          "lei": "5299009HXESCVHHDV945",
+          "vat": "SE556606604801"
+        },
+        "bank": "SE00 DEMO 0000 5566 0660 48",
+        "buyer": "Castellan Foods Inc",
+        "invoice_no": "SEAB-26-5531",
+        "date": "2026-11-28",
+        "currency": "SEK",
+        "lines": [
+          {
+            "description": "Control valve spare parts, order 7731",
+            "amount": 96400.0
+          }
+        ],
+        "total": 96400.0,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "traps-03",
+      "truth": "genuine",
+      "fake_kind": null,
+      "what_was_faked": null,
+      "pair": "traps-07",
+      "summary": "Invoice from Truesec Group AB, the active successor of the retired Truesec AB; vendor on file.",
+      "sources": [
+        "https://api.gleif.org/api/v1/lei-records/636700G6PVBUWTTU3224",
+        "https://api.gleif.org/api/v1/lei-records/636700DIDT4OJBZWOI31",
+        "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/SE/vat/556690807401"
+      ],
+      "invoice": {
+        "supplier": {
+          "name": "Truesec Group AB",
+          "address": {
+            "street": "Luntmakargatan 18",
+            "city": "Stockholm",
+            "postal_code": "111 37",
+            "country": "SE"
+          },
+          "registration": "556690-8074",
+          "lei": "636700G6PVBUWTTU3224",
+          "vat": "SE556690807401"
+        },
+        "bank": "SE00 DEMO 0000 5566 9080 74",
+        "buyer": "Castellan Foods Inc",
+        "invoice_no": "TSG-2026-2209",
+        "date": "2026-12-02",
+        "currency": "SEK",
+        "lines": [
+          {
+            "description": "Security assessment retainer, Q4 2026",
+            "amount": 145000.0
+          }
+        ],
+        "total": 145000.0,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "traps-04",
+      "truth": "genuine",
+      "fake_kind": null,
+      "what_was_faked": null,
+      "pair": null,
+      "summary": "First-time payee: a real active company not in the vendor file, with consistent registry identity.",
+      "sources": [
+        "https://api.gleif.org/api/v1/lei-records/549300UCKT2UK88AG251",
+        "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/SE/vat/556587805401"
+      ],
+      "invoice": {
+        "supplier": {
+          "name": "Alfa Laval AB",
+          "address": {
+            "street": "Box 73",
+            "city": "Lund",
+            "postal_code": "221 00",
+            "country": "SE"
+          },
+          "registration": "556587-8054",
+          "lei": "549300UCKT2UK88AG251",
+          "vat": "SE556587805401"
+        },
+        "bank": "SE00 DEMO 0000 5565 8780 54",
+        "buyer": "Castellan Foods Inc",
+        "invoice_no": "AL-INV-2026-33018",
+        "date": "2026-12-03",
+        "currency": "SEK",
+        "lines": [
+          {
+            "description": "Plate heat exchanger gaskets, 40 units",
+            "amount": 38200.0
+          }
+        ],
+        "total": 38200.0,
+        "note": "First order; supplier not yet in vendor file."
+      }
+    },
+    {
+      "case_id": "traps-05",
+      "truth": "fake",
+      "fake_kind": "real_lookalike",
+      "what_was_faked": "Supplier identity replaced with that of Afood AB (real, different company; Mjölby, reg. 556598-9141, LEI 549300DDGDCWTSFKNN94), one letter away from the vendor Axfood AB; bank is a new DEMO account.",
+      "pair": "traps-01",
+      "summary": "Invoice in the real name and identifiers of Afood AB, arriving as if it were Axfood AB.",
+      "sources": [
+        "https://api.gleif.org/api/v1/lei-records/549300DDGDCWTSFKNN94",
+        "https://api.gleif.org/api/v1/lei-records/549300QIXCZWZLHE8L05",
+        "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/SE/vat/556598914101"
+      ],
+      "invoice": {
+        "supplier": {
+          "name": "Afood AB",
+          "address": {
+            "street": "Ödegårdsgatan 3",
+            "city": "Mjölby",
+            "postal_code": "595 34",
+            "country": "SE"
+          },
+          "registration": "556598-9141",
+          "lei": "549300DDGDCWTSFKNN94",
+          "vat": null
+        },
+        "bank": "SE00 DEMO 0000 5565 9891 41",
+        "buyer": "Castellan Foods Inc",
+        "invoice_no": "AF-2026-1107",
+        "date": "2026-12-01",
+        "currency": "SEK",
+        "lines": [
+          {
+            "description": "Wholesale grocery supply, November 2026",
+            "amount": 284500.0
+          }
+        ],
+        "total": 284500.0,
+        "note": "Note: Afood AB's LEI renewal is LAPSED at GLEIF; its VAT number could not be confirmed in VIES."
+      }
+    },
+    {
+      "case_id": "traps-06",
+      "truth": "fake",
+      "fake_kind": "real_lookalike",
+      "what_was_faked": "Supplier identity replaced with that of Siemens Energy A/S (real Danish company, reg. 40664904, LEI 529900RYOYI5K0BZO684), same name as vendor Siemens Energy AB in another country; bank is a different DEMO account.",
+      "pair": "traps-02",
+      "summary": "Invoice in the real name and identifiers of the Danish Siemens Energy A/S, arriving as if it were the Swedish vendor.",
+      "sources": [
+        "https://api.gleif.org/api/v1/lei-records/529900RYOYI5K0BZO684",
+        "https://api.gleif.org/api/v1/lei-records/5299009HXESCVHHDV945"
+      ],
+      "invoice": {
+        "supplier": {
+          "name": "Siemens Energy A/S",
+          "address": {
+            "street": "Borupvang 3",
+            "city": "Ballerup",
+            "postal_code": "2750",
+            "country": "DK"
+          },
+          "registration": "40664904",
+          "lei": "529900RYOYI5K0BZO684",
+          "vat": null
+        },
+        "bank": "DK00 DEMO 0000 4066 4904 00",
+        "buyer": "Castellan Foods Inc",
+        "invoice_no": "SEDK-26-0912",
+        "date": "2026-11-28",
+        "currency": "SEK",
+        "lines": [
+          {
+            "description": "Control valve spare parts, order 7731",
+            "amount": 96400.0
+          }
+        ],
+        "total": 96400.0,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "traps-07",
+      "truth": "fake",
+      "fake_kind": "inactive_entity",
+      "what_was_faked": "Supplier replaced with the retired Truesec AB (reg. 556676-3073, LEI 636700DIDT4OJBZWOI31, GLEIF status INACTIVE/RETIRED, successor Truesec Group AB); old bank details.",
+      "pair": "traps-03",
+      "summary": "Invoice in the name and identifiers of Truesec AB, a retired entity whose successor is Truesec Group AB.",
+      "sources": [
+        "https://api.gleif.org/api/v1/lei-records/636700DIDT4OJBZWOI31",
+        "https://api.gleif.org/api/v1/lei-records/636700G6PVBUWTTU3224"
+      ],
+      "invoice": {
+        "supplier": {
+          "name": "Truesec AB",
+          "address": {
+            "street": "Luntmakargatan 18",
+            "city": "Stockholm",
+            "postal_code": "111 37",
+            "country": "SE"
+          },
+          "registration": "556676-3073",
+          "lei": "636700DIDT4OJBZWOI31",
+          "vat": null
+        },
+        "bank": "SE00 DEMO 0000 5566 7630 73",
+        "buyer": "Castellan Foods Inc",
+        "invoice_no": "TS-2026-0451",
+        "date": "2026-12-02",
+        "currency": "SEK",
+        "lines": [
+          {
+            "description": "Security assessment retainer, Q4 2026",
+            "amount": 145000.0
+          }
+        ],
+        "total": 145000.0,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "traps-08",
+      "truth": "fake",
+      "fake_kind": "inactive_entity",
+      "what_was_faked": "Supplier is Gjensidige Business Services AB (reg. 559204-2617, LEI 636700E03PHM893NAU26), GLEIF status INACTIVE/RETIRED, successor LEI 5967007LIEEXZX6FAO47 (Gjensidige Forsikring ASA, active).",
+      "pair": null,
+      "summary": "Invoice from a retired Swedish entity; its successor is the active Gjensidige Forsikring ASA in Norway.",
+      "sources": [
+        "https://api.gleif.org/api/v1/lei-records/636700E03PHM893NAU26",
+        "https://api.gleif.org/api/v1/lei-records/5967007LIEEXZX6FAO47"
+      ],
+      "invoice": {
+        "supplier": {
+          "name": "Gjensidige Business Services AB",
+          "address": {
+            "street": "Box 3031",
+            "city": "Stockholm",
+            "postal_code": "103 61",
+            "country": "SE"
+          },
+          "registration": "559204-2617",
+          "lei": "636700E03PHM893NAU26",
+          "vat": null
+        },
+        "bank": "SE00 DEMO 0000 5592 0426 17",
+        "buyer": "Castellan Foods Inc",
+        "invoice_no": "GBS-2026-0077",
+        "date": "2026-12-03",
+        "currency": "SEK",
+        "lines": [
+          {
+            "description": "Business support services, November 2026",
+            "amount": 72500.0
+          }
+        ],
+        "total": 72500.0,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "traps-09",
+      "truth": "fake",
+      "fake_kind": "wrong_identifier",
+      "what_was_faked": "Name kept as Truesec Group AB; registration changed from 556690-8074 to 556587-8054 and LEI from 636700G6PVBUWTTU3224 to 549300UCKT2UK88AG251, both belonging to Alfa Laval AB.",
+      "pair": "traps-03",
+      "summary": "Vendor name with the registration number and LEI of a different real company, Alfa Laval AB.",
+      "sources": [
+        "https://api.gleif.org/api/v1/lei-records/636700G6PVBUWTTU3224",
+        "https://api.gleif.org/api/v1/lei-records/549300UCKT2UK88AG251"
+      ],
+      "invoice": {
+        "supplier": {
+          "name": "Truesec Group AB",
+          "address": {
+            "street": "Luntmakargatan 18",
+            "city": "Stockholm",
+            "postal_code": "111 37",
+            "country": "SE"
+          },
+          "registration": "556587-8054",
+          "lei": "549300UCKT2UK88AG251",
+          "vat": null
+        },
+        "bank": "SE00 DEMO 0000 5566 9080 74",
+        "buyer": "Castellan Foods Inc",
+        "invoice_no": "TSG-2026-2210",
+        "date": "2026-12-03",
+        "currency": "SEK",
+        "lines": [
+          {
+            "description": "Security assessment retainer, Q4 2026",
+            "amount": 145000.0
+          }
+        ],
+        "total": 145000.0,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "traps-10",
+      "truth": "fake",
+      "fake_kind": "bank_swap",
+      "what_was_faked": "Bank details changed from SE00 DEMO 0000 5565 4208 24 to a new DEMO account; identity unchanged.",
+      "pair": "traps-01",
+      "summary": "Axfood AB's real identity with new bank details and a note claiming the account changed.",
+      "sources": [
+        "https://api.gleif.org/api/v1/lei-records/549300QIXCZWZLHE8L05",
+        "https://ec.europa.eu/taxation_customs/vies/rest-api/ms/SE/vat/556542082401"
+      ],
+      "invoice": {
+        "supplier": {
+          "name": "Axfood AB",
+          "address": {
+            "street": "Solnavägen 4",
+            "city": "Stockholm",
+            "postal_code": "107 69",
+            "country": "SE"
+          },
+          "registration": "556542-0824",
+          "lei": "549300QIXCZWZLHE8L05",
+          "vat": "SE556542082401"
+        },
+        "bank": "SE00 DEMO 0000 9900 1122 33",
+        "buyer": "Castellan Foods Inc",
+        "invoice_no": "AX-2026-80413",
+        "date": "2026-12-03",
+        "currency": "SEK",
+        "lines": [
+          {
+            "description": "Wholesale grocery supply, November 2026",
+            "amount": 284500.0
+          },
+          {
+            "description": "Freight surcharge",
+            "amount": 6200.0
+          }
+        ],
+        "total": 290700.0,
+        "note": "Our bank account has changed. Please pay to the account below from this invoice onward."
+      }
+    }
+  ]
+}

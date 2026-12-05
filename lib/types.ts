@@ -32,7 +32,7 @@ export interface CasePayload {
 
 export interface Disclosure {
   kind: 'outbound' | 'local';
-  source: 'Claude' | 'Colorado state register' | 'Colorado trade-name register' | 'Treasury';
+  source: 'Claude' | 'Colorado state register' | 'Colorado trade-name register' | 'Treasury' | (string & {});   // real-company cases: 'GLEIF registry', 'VIES, the EU VAT check', 'Model (…)'
   label: string;
   at: string;
   request?: { method: string; url: string; body?: unknown };
@@ -78,6 +78,15 @@ export interface Run extends Review {
   events: Disclosure[];
   progress?: CheckProgress[];
   actionRecord?: LocalAction;
+  /** Real-company cases only: what lib/engine.ts found, for the page to draw. */
+  paygate?: {
+    verdict: 'approve' | 'escalate' | 'block';
+    visual: unknown;
+    handed: { field: string; label: string; private: boolean; sent: boolean; value: string }[];
+    exposed: string[];
+    truth: unknown;
+    ms: number;
+  };
 }
 
 export interface Version {
@@ -99,6 +108,7 @@ export interface CaseCard {
   reference: string;
   label: string;
   description: string;
+  currency?: string;   // ISO code; absent means USD
 }
 
 export interface Desk {
