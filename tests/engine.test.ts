@@ -37,17 +37,21 @@ const expected: [string, string, string[]][] = [
   ["traps-08","block",["Registry status: inactive.","Not a going concern: the registry says it is no longer active.","First payment to this supplier. A person confirms a new supplier before it is paid."]],
   ["traps-09","block",["Registration number 556587-8054 belongs to “Alfa Laval AB” in the registry. The registration number on the invoice (556587-8054) is not the one in the registry (556690-8074).","Active for 21 years, since 2005.","Bank details differ from your vendor file (on file since 2022, used for 12 payments)."]],
   ["traps-10","escalate",["Registered as “Axfood AB”: global registry record 549300QIXCZWZLHE8L05; EU VAT number valid, held by “Axfood AB”.","Active for 29 years, since 1997.","Bank details differ from your vendor file (on file since 2019, used for 41 payments)."]],
+  // Delaware companies: GLEIF's place of registration (US-DE) checked against the invoice. Not from the Python engine.
+  ["delaware-01","approve",["Registered as “ANTHROPIC, PBC”: global registry record 984500B6DEB8CEBC4Z70; registered in Delaware, file 4860621.","Active for 5 years, since 2021.","Your vendor since 2024. Same bank details as the last 21 payments."]],
+  ["delaware-02","escalate",["Registered as “OPENAI OPCO, LLC”: global registry record 984500C7AD3A48B9FP18; registered in Delaware, file 7063675.","Active for 8 years, since 2018.","First payment to this supplier. A person confirms a new supplier before it is paid."]],
+  ["delaware-03","escalate",["The invoice says the company is registered in Delaware; the registry has it registered in Ohio.","Active for 27 years, since 1999. Its LEI renewal has lapsed.","First payment to this supplier. A person confirms a new supplier before it is paid."]],
 ];
 
-test('30 payments are loaded', () => {
-  assert.equal(payments.length, 30);
-  assert.equal(expected.length, 30);
+test('33 payments are loaded', () => {
+  assert.equal(payments.length, 33);
+  assert.equal(expected.length, 33);
 });
 
 test('real-company cases keep their document and route a blocked version to the tracker approval queue', async () => {
   const db = new Store(':memory:');
   const versions = db.versions();
-  assert.equal(versions.length, 36);   // 6 desk cases and 30 real-company invoices
+  assert.equal(versions.length, 39);   // 6 desk cases and 33 real-company invoices
   const version = versions.find((item) => item.caseId === 'traps-05')!;
   const payment = payments.find((item) => item.id === version.caseId)!;
   assert.equal(db.document(version.id).reference, payment.invoice_no);
@@ -73,10 +77,10 @@ test('PayGate-mode verdicts and check texts are as recorded', async () => {
 
 test('scoreboard claims hold in replay', { timeout: 600_000 }, async () => {
   const s = await scoreboard();
-  assert.equal(s.fake_total, 17);
-  assert.equal(s.fake_caught, 17);
-  assert.equal(s.genuine_total, 13);
-  assert.equal(s.genuine_through, 11); // the two held are first payments: saas-09 and industrial-04
+  assert.equal(s.fake_total, 18);
+  assert.equal(s.fake_caught, 18);
+  assert.equal(s.genuine_total, 15);
+  assert.equal(s.genuine_through, 12); // the three held are first payments: saas-09, industrial-04 and delaware-02
   assert.equal(s.exposed_paygate, 0);
   assert.ok(s.exposed_ordinary > 100, 'ordinary exposed ' + s.exposed_ordinary);
   assert.equal(s.attacks.total, 12);

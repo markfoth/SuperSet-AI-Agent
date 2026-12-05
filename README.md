@@ -17,6 +17,8 @@ To enable live Claude, copy `.env.example` to `.env.local`, set `ANTHROPIC_API_K
 
 The Denver Tent Company demo uses public Colorado records for Hummer Health Group, LLC (`20191312652`) and its trade-name filing (`20228280857`, effective December 28, 2022). The tracker also includes Park Reservoir Company (`18961000001`) as a separate registration check. The invoice, bank instructions, treasury onboarding and callback are simulated. The app saves live responses from both Colorado sources. When a source is unavailable, it can use a saved snapshot within 24 hours of the original retrieval. [Business entities dataset](https://data.colorado.gov/Business/Business-Entities-in-Colorado/4ykn-tg5h) · [Trade names dataset](https://data.colorado.gov/Business/Trade-Names-for-Businesses-in-Colorado/u7sb-g482)
 
+Delaware companies are checked through GLEIF, which records the state a US company is registered in (`US-DE`) and its Delaware file number. When an invoice names a state, PAYGATE compares it with that record and counts a registration number only in that state's register, because state file numbers repeat across states. Delaware's own register has no API, and its search page bans automated use. A company with no LEI is not in GLEIF and goes to review as "no record found". Three test invoices in `data/cases/delaware.json` cover this: Anthropic, PBC and OpenAI OpCo, LLC (genuine) and an Ohio company presented as a Delaware corporation (fake). OpenAI OpCo is not in the vendor file, so its invoice passes the registry check and is still held as a first payment.
+
 Custom names, amounts and structured purchase orders or receipts stay local. Open a payment to read its document. Each flagged version is assigned to a simulated credit approver. In **Manual approval queue**, choose that approver’s demo account, open the payment and record a reason for approval or decline. A destination exception requires an independent-verification attestation before approval. Demo account switching does not provide production authentication.
 
 **Find public website with Claude** is available in Decisions for the real registry examples. It sends only the reviewed public business name, records the lookup in the disclosure drawer, and only shows URLs supported by Claude’s search results. Treat any result as a research lead. It has no effect on the payment decision. [Claude web search](https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool)
@@ -35,7 +37,7 @@ The local app and SQLite store form the treasury boundary. The server builds out
 
 ## Real-company cases (branch `ignacio/backend`)
 
-The PayGate engine, rewritten from Python into TypeScript, adds 30 test invoices on 19 real companies next to the six cases above. The identity facts are real and checked live; bank details and invoice contents are invented (`CC00 DEMO …`).
+The PayGate engine, rewritten from Python into TypeScript, adds 33 test invoices on 22 real companies next to the six cases above. The identity facts are real and checked live; bank details and invoice contents are invented (`CC00 DEMO …`).
 
 | File | What it does |
 |---|---|
@@ -44,9 +46,9 @@ The PayGate engine, rewritten from Python into TypeScript, adds 30 test invoices
 | `data/cases/*.json` | The invoices and the buyer's vendor file. Format in `data/cases/SCHEMA.md` |
 | `data/registry_cache.json`, `data/model_cache.json` | Saved registry and model answers, so tests and the scoreboard run with no network and no key |
 | `app/api/scoreboard/route.ts` | `GET /api/scoreboard`: every invoice run both ways (PayGate, and an ordinary agent handed the whole invoice) |
-| `tests/engine.test.ts` | Checks the engine's verdict and wording for all 30 invoices, the scoreboard totals, the brand anchor and the first-payment rule |
+| `tests/engine.test.ts` | Checks the engine's verdict and wording for all 33 invoices, the scoreboard totals, the brand anchor and the first-payment rule |
 
-What the tests assert: 17 of 17 fake invoices stopped, 11 of 13 genuine ones approved (the two held are first payments), 0 private fields in 105 outbound calls (an ordinary agent: 156), and 0 of 12 fake invoices with instructions hidden in the supplier name approved.
+What the tests assert: 18 of 18 fake invoices stopped, 12 of 15 genuine ones approved (the three held are first payments), 0 private fields in 113 outbound calls (an ordinary agent: 171), and 0 of 12 fake invoices with instructions hidden in the supplier name approved.
 
 ### The brand anchor
 

@@ -21,7 +21,7 @@ interface EngineResult {
   outbound: Call[]; exposed: string[]; truth: unknown; ms: number;
 }
 
-const groups: Record<string, string> = { saas: 'Software vendor', industrial: 'Industrial supplier', traps: 'Registry trap' };
+const groups: Record<string, string> = { saas: 'Software vendor', industrial: 'Industrial supplier', traps: 'Registry trap', delaware: 'Delaware company' };
 const byId = new Map(engine.payments.map((payment) => [payment.id, payment]));
 const mask = (bank: string) => `•••• ${bank.slice(-7)}`;
 const cap = (text: string) => text.slice(0, 1).toUpperCase() + text.slice(1);
@@ -30,7 +30,7 @@ export const isRealCase = (id: string) => byId.has(id);
 
 export const realCases: (CaseCard & { initialAmount: number })[] = engine.payments.map((payment) => ({
   id: payment.id, legalName: engine.findVendor(payment)?.legal_name ?? 'No supplier on file', invoiceName: payment.payee_name,
-  jurisdiction: payment.country, entityId: payment.lei || payment.registration || payment.vat || 'none',
+  jurisdiction: payment.jurisdiction || payment.country, entityId: payment.lei || payment.registration || payment.vat || 'none',
   category: groups[payment.slice] ?? payment.slice, reference: payment.invoice_no, label: 'Real company · test invoice',
   description: `${groups[payment.slice] ?? payment.slice} · ${payment.invoice_no} · real company, test invoice`,
   currency: payment.currency, initialAmount: Math.round(payment.amount * 100), verifiedDestination: Boolean(engine.findVendor(payment)),

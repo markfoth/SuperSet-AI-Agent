@@ -16,7 +16,7 @@ import path from 'node:path';
 
 export interface Payment {
   id: string; slice: string; truth: string; fake_kind: string | null; what_was_faked: string | null; summary: string;
-  pair: unknown; sources: string[]; payee_name: string; country: string; registration: string; lei: string; vat: string;
+  pair: unknown; sources: string[]; payee_name: string; country: string; jurisdiction: string; registration: string; lei: string; vat: string;
   address: Record<string, string>; bank: string; amount: number; currency: string; payer: string; invoice_no: string;
   date: string; lines: { description: string; amount?: number }[]; invoice_text: string; note: string;
 }
@@ -126,7 +126,7 @@ function paymentFromCase(c: any, sliceName: string): Payment {
   return {
     id: c.case_id, slice: sliceName, truth: c.truth, fake_kind: c.fake_kind ?? null,
     what_was_faked: c.what_was_faked ?? null, summary: c.summary ?? '', pair: c.pair ?? null, sources: c.sources ?? [],
-    payee_name: sup.name, country: (addr.country || '').toUpperCase(),
+    payee_name: sup.name, country: (addr.country || '').toUpperCase(), jurisdiction: (sup.jurisdiction || '').toUpperCase(),
     registration: sup.registration || '', lei: (sup.lei || '').toUpperCase(),
     vat: (sup.vat || '').toUpperCase().replace(/ /g, ''), address: addr,
     bank: inv.bank, amount: inv.total, currency: inv.currency, payer: inv.buyer,
@@ -139,7 +139,7 @@ function loadCases(): [Payment[], Vendor[], string[]] {
   const cases: Payment[] = [];
   const vendors: Vendor[] = [];
   const problems: string[] = [];
-  const order: Record<string, number> = { saas: 0, industrial: 1, traps: 2 }; // the queue starts with the names an audience knows
+  const order: Record<string, number> = { saas: 0, industrial: 1, traps: 2, delaware: 3 }; // the queue starts with the names an audience knows
   const dir = path.join(dataDir(), 'cases');
   let files: string[] = [];
   try { files = readdirSync(dir).filter((f) => f.endsWith('.json')); } catch (err: any) { problems.push(`cases folder not readable (${err.message})`); }
@@ -328,7 +328,8 @@ function slim(r: any): any {
     other_names: (e.otherNames || []).filter((n: any) => n.name).map((n: any) => n.name).slice(0, 5),
     country: la.country ?? null, city: la.city ?? null, postal_code: la.postalCode ?? null,
     street: (la.addressLines || []).join(', '), hq_country: ha.country ?? null, hq_city: ha.city ?? null,
-    registration: e.registeredAs ?? null, status: e.status || 'UNKNOWN',
+    registration: e.registeredAs ?? null, jurisdiction: e.jurisdiction ?? null, registered_at: (e.registeredAt || {}).id ?? null,
+    status: e.status || 'UNKNOWN',
     created: (e.creationDate || '').slice(0, 10) || null, ended: (exp.date || '').slice(0, 10) || null,
     ended_reason: exp.reason ?? null, successor: (e.successorEntity || {}).name ?? null,
     registration_status: (a.registration || {}).status ?? null, source: 'GLEIF',
@@ -645,12 +646,21 @@ function candidatesOf(ev: any): any[] {
 }
 
 /** How a registry record is tied to the identity on the invoice. Code's own judgement, not the model's. */
+const STATES: Record<string, string> = {
+  'US-DE': 'Delaware', 'US-NY': 'New York', 'US-CA': 'California', 'US-NV': 'Nevada', 'US-WY': 'Wyoming', 'US-TX': 'Texas',
+  'US-FL': 'Florida', 'US-OH': 'Ohio', 'US-IL': 'Illinois', 'US-MA': 'Massachusetts', 'US-WA': 'Washington', 'US-CO': 'Colorado',
+};
+/** 'US-DE' -> 'Delaware'; other codes are shown as they are. */
+export const place = (code: string) => STATES[code] ?? code;
+
 function ties(payment: any, rec: any) {
   return {
     lei: Boolean(payment.lei) && rec.id === payment.lei,
     name: namesOf(rec).has(core(payment.payee_name)),
-    number: Boolean(payment.registration) && ident(rec.registration) === ident(payment.registration),
+    number: Boolean(payment.registration) && ident(rec.registration) === ident(payment.registration)
+      && !(payment.jurisdiction && rec.jurisdiction && rec.jurisdiction !== payment.jurisdiction),
     country: payment.country === rec.country || payment.country === rec.hq_country,
+    jurisdiction: !payment.jurisdiction || !rec.jurisdiction || rec.jurisdiction === payment.jurisdiction,
   };
 }
 
@@ -711,8 +721,9 @@ function gate(payment: any, ev: any, record: any, vendorList: Vendor[], brand: a
       else real.push(['bad', `Registration number ${payment.registration} belongs to “${record.legal_name}”, not the name on the invoice.`]);
     }
     if (payment.registration && record.registration) {
-      rows.push({ field: 'Registration number', invoice: payment.registration, registry: record.registration, ok: t.number });
-      if (!t.number) real.push(['warn', `The registration number on the invoice (${payment.registration}) is not the one in the registry (${record.registration}).`]);
+      const sameNumber = ident(record.registration) === ident(payment.registration); // the register is compared on its own row
+      rows.push({ field: 'Registration number', invoice: payment.registration, registry: record.registration, ok: sameNumber });
+      if (!sameNumber) real.push(['warn', `The registration number on the invoice (${payment.registration}) is not the one in the registry (${record.registration}).`]);
     }
     if (payment.country && record.country) {
       rows.push({
@@ -723,6 +734,10 @@ function gate(payment: any, ev: any, record: any, vendorList: Vendor[], brand: a
       });
       if (!t.country) real.push(['warn', `The invoice address is in ${payment.country}; the registry has the company in ${record.country}.`]);
     }
+    if (payment.jurisdiction && record.jurisdiction) {
+      rows.push({ field: 'Registered in', invoice: place(payment.jurisdiction), registry: place(record.jurisdiction), ok: t.jurisdiction });
+      if (!t.jurisdiction) real.push(['warn', `The invoice says the company is registered in ${place(payment.jurisdiction)}; the registry has it registered in ${place(record.jurisdiction)}.`]);
+    }
     if (record.status !== 'ACTIVE') {
       const why = record.ended_reason ? ` (${record.ended_reason.toLowerCase().replace(/_/g, ' ')})` : '';
       const when = record.ended ? ` since ${day(record.ended)}` : '';
@@ -731,7 +746,8 @@ function gate(payment: any, ev: any, record: any, vendorList: Vendor[], brand: a
     }
   }
   const owners = ev.by_number.filter((r: any) => ident(r.registration) === ident(payment.registration)
-    && core(r.legal_name) !== name && (!record || r.id !== record.id) && r.country === payment.country);
+    && core(r.legal_name) !== name && (!record || r.id !== record.id) && r.country === payment.country
+    && (!payment.jurisdiction || !r.jurisdiction || r.jurisdiction === payment.jurisdiction));
   if (owners.length && !(record && ties(payment, record).number)) {
     real.push(['bad', `Registration number ${payment.registration} belongs to “${owners[0].legal_name}” in the registry.`]);
   }
@@ -769,6 +785,9 @@ function gate(payment: any, ev: any, record: any, vendorList: Vendor[], brand: a
   } else {
     const proof: string[] = [];
     if (record) proof.push(`global registry record ${record.id}`);
+    if (record && payment.jurisdiction && record.jurisdiction === payment.jurisdiction && record.registration) {
+      proof.push(`registered in ${place(record.jurisdiction)}, file ${record.registration}`);
+    }
     if (vatOk) proof.push('EU VAT number valid' + (vies.name ? `, held by “${vies.name}”` : ''));
     const shown = record ? record.legal_name : payment.payee_name;
     checks.push(['real', 'Real', 'ok', `Registered as “${shown}”: ${proof.join('; ')}.`]);
