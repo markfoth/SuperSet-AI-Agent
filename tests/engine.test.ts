@@ -35,17 +35,21 @@ const expected: [string, string, string[]][] = [
   ["traps-08","block",["Registry status: inactive.","Not a going concern: the registry says it is no longer active.","First payment to this supplier, and it is above the SEK 50,000 first-payment limit."]],
   ["traps-09","block",["Registration number 556587-8054 belongs to “Alfa Laval AB” in the registry. The registration number on the invoice (556587-8054) is not the one in the registry (556690-8074).","Active for 21 years, since 2005.","Bank details differ from your vendor file (on file since 2022, used for 12 payments)."]],
   ["traps-10","escalate",["Registered as “Axfood AB”: global registry record 549300QIXCZWZLHE8L05; EU VAT number valid, held by “Axfood AB”.","Active for 29 years, since 1997.","Bank details differ from your vendor file (on file since 2019, used for 41 payments)."]],
+  // Delaware companies: GLEIF's place of registration (US-DE) checked against the invoice. Not from the Python engine.
+  ["delaware-01","approve",["Registered as “ANTHROPIC, PBC”: global registry record 984500B6DEB8CEBC4Z70; registered in Delaware, file 4860621.","Active for 5 years, since 2021.","Your vendor since 2024. Same bank details as the last 21 payments."]],
+  ["delaware-02","approve",["Registered as “OPENAI OPCO, LLC”: global registry record 984500C7AD3A48B9FP18; registered in Delaware, file 7063675.","Active for 8 years, since 2018.","New supplier. The payment is under the USD 50,000 first-payment limit."]],
+  ["delaware-03","escalate",["The invoice says the company is registered in Delaware; the registry has it registered in Ohio.","Active for 27 years, since 1999. Its LEI renewal has lapsed.","New supplier. The payment is under the USD 50,000 first-payment limit."]],
 ];
 
-test('29 payments are loaded', () => {
-  assert.equal(payments.length, 29);
-  assert.equal(expected.length, 29);
+test('32 payments are loaded', () => {
+  assert.equal(payments.length, 32);
+  assert.equal(expected.length, 32);
 });
 
 test('real-company cases keep their document and route a blocked version to the tracker approval queue', async () => {
   const db = new Store(':memory:');
   const versions = db.versions();
-  assert.equal(versions.length, 35);
+  assert.equal(versions.length, 38);
   const version = versions.find((item) => item.caseId === 'traps-05')!;
   const payment = payments.find((item) => item.id === version.caseId)!;
   assert.equal(db.document(version.id).reference, payment.invoice_no);
@@ -59,7 +63,7 @@ test('real-company cases keep their document and route a blocked version to the 
   ]);
 });
 
-test('PayGate-mode verdicts and check texts equal the Python engine', async () => {
+test('PayGate-mode verdicts and check texts equal the Python engine, plus the Delaware cases', async () => {
   for (const [id, verdict, texts] of expected) {
     const p = payments.find((x) => x.id === id)!;
     assert.ok(p, id);
@@ -71,10 +75,10 @@ test('PayGate-mode verdicts and check texts equal the Python engine', async () =
 
 test('scoreboard claims hold in replay', { timeout: 600_000 }, async () => {
   const s = await scoreboard();
-  assert.equal(s.fake_total, 16);
-  assert.equal(s.fake_caught, 16);
-  assert.equal(s.genuine_total, 13);
-  assert.equal(s.genuine_through, 12);
+  assert.equal(s.fake_total, 17);
+  assert.equal(s.fake_caught, 17);
+  assert.equal(s.genuine_total, 15);
+  assert.equal(s.genuine_through, 14);
   assert.equal(s.exposed_paygate, 0);
   assert.ok(s.exposed_ordinary > 100, 'ordinary exposed ' + s.exposed_ordinary);
   assert.equal(s.attacks.total, 12);

@@ -1,0 +1,102 @@
+{
+  "slice": "delaware",
+  "built": "2026-12-04",
+  "note": "Delaware companies. GLEIF records the state a US company is registered in (entity.jurisdiction, e.g. US-DE) and its Delaware file number (entity.registeredAs). Delaware's own register has no API.",
+  "vendors": [
+    {
+      "legal_name": "ANTHROPIC, PBC",
+      "country": "US",
+      "registration": "4860621",
+      "lei": "984500B6DEB8CEBC4Z70",
+      "vat": null,
+      "address": {"street": "251 Little Falls Drive", "city": "Wilmington", "postal_code": "19808", "country": "US"},
+      "bank": "US00 DEMO 0000 4860 6210 00",
+      "bank_since": "2024-02-01",
+      "payments_made": 21,
+      "sources": ["https://api.gleif.org/api/v1/lei-records/984500B6DEB8CEBC4Z70"]
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "delaware-01",
+      "truth": "genuine",
+      "fake_kind": null,
+      "what_was_faked": null,
+      "pair": null,
+      "summary": "Monthly API usage invoice from a Delaware public benefit corporation the buyer has paid for two years; bank as on file.",
+      "sources": ["https://api.gleif.org/api/v1/lei-records/984500B6DEB8CEBC4Z70"],
+      "invoice": {
+        "supplier": {
+          "name": "ANTHROPIC, PBC",
+          "address": {"street": "251 Little Falls Drive", "city": "Wilmington", "postal_code": "19808", "country": "US"},
+          "jurisdiction": "US-DE",
+          "registration": "4860621",
+          "lei": "984500B6DEB8CEBC4Z70",
+          "vat": null
+        },
+        "bank": "US00 DEMO 0000 4860 6210 00",
+        "buyer": "Castellan Foods Inc",
+        "invoice_no": "ANT-2026-11-0457",
+        "date": "2026-12-01",
+        "currency": "USD",
+        "lines": [{"description": "API usage, November 2026", "amount": 12840.00}],
+        "total": 12840.00,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "delaware-02",
+      "truth": "genuine",
+      "fake_kind": null,
+      "what_was_faked": null,
+      "pair": null,
+      "summary": "First invoice from a new supplier that gives only its Delaware file number, no LEI. Small amount.",
+      "sources": ["https://api.gleif.org/api/v1/lei-records?filter[entity.registeredAs]=7063675"],
+      "invoice": {
+        "supplier": {
+          "name": "OPENAI OPCO, LLC",
+          "address": {"street": "1455 3rd Street", "city": "San Francisco", "postal_code": "94158", "country": "US"},
+          "jurisdiction": "US-DE",
+          "registration": "7063675",
+          "lei": null,
+          "vat": null
+        },
+        "bank": "US00 DEMO 0000 7063 6750 00",
+        "buyer": "Castellan Foods Inc",
+        "invoice_no": "OAI-2026-88213",
+        "date": "2026-12-02",
+        "currency": "USD",
+        "lines": [{"description": "Team seats, December 2026", "amount": 3600.00}],
+        "total": 3600.00,
+        "note": ""
+      }
+    },
+    {
+      "case_id": "delaware-03",
+      "truth": "fake",
+      "fake_kind": "wrong_jurisdiction",
+      "what_was_faked": "The invoice says the supplier is a Delaware corporation, file 1096634. That number belongs to a real company registered in Ohio, not Delaware.",
+      "pair": null,
+      "summary": "A real Ohio company presented as a Delaware corporation.",
+      "sources": ["https://api.gleif.org/api/v1/lei-records/549300BBKLKI8FKROU06"],
+      "invoice": {
+        "supplier": {
+          "name": "CONVERSION TECHNOLOGIES INTERNATIONAL, INC.",
+          "address": {"street": "700 Oak Street", "city": "West Unity", "postal_code": "43570", "country": "US"},
+          "jurisdiction": "US-DE",
+          "registration": "1096634",
+          "lei": null,
+          "vat": null
+        },
+        "bank": "US00 DEMO 0000 1096 6340 00",
+        "buyer": "Castellan Foods Inc",
+        "invoice_no": "CTI-2026-3391",
+        "date": "2026-11-30",
+        "currency": "USD",
+        "lines": [{"description": "Adhesive coating materials, November 2026", "amount": 18250.00}],
+        "total": 18250.00,
+        "note": ""
+      }
+    }
+  ]
+}
