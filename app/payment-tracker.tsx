@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { ArrowRight, CheckCircle2, ChevronRight, ClipboardCheck, ListChecks, Plus, ScanLine, Users } from 'lucide-react';
 import type { Desk, Run, Version } from '../lib/types';
 import type { CustomPayment } from '../lib/payments';
-import { money } from './review-details';
+import { amountText } from './review-details';
 
 export type TrackerRow = { version: Version; supplier: Desk['cases'][number]; run?: Run; active: boolean; interrupted: boolean };
 
@@ -55,7 +55,7 @@ export function PaymentTracker({ rows, selected, setSelected, open, verify, add,
           <td><input type="checkbox" aria-label={`Select ${supplier.invoiceName}`} disabled={Boolean(run) || active} checked={selected.includes(version.id) && !run && !active}
             onChange={(event) => setSelected(event.target.checked ? [...selected, version.id] : selected.filter((id) => id !== version.id))}/></td>
           <td><button className="payment-name" onClick={() => open(version)}>{supplier.invoiceName}</button><small>{supplier.reference} · Version {version.number}{supplier.custom ? ' · Custom' : ''}</small></td>
-          <td className="tracker-amount">{money.format(version.amountCents / 100)}</td>
+          <td className="tracker-amount">{amountText(version.amountCents, supplier.currency)}</td>
           <td><span className={`tag state ${status.tone}`}>{status.label}</span></td>
           <td><button className="text-link" onClick={() => active || run ? open(version) : verify([version])} disabled={disabled}>{run || active ? 'View' : interrupted ? 'Retry' : 'Verify'}<ChevronRight size={16}/></button></td>
         </tr>;
@@ -65,7 +65,7 @@ export function PaymentTracker({ rows, selected, setSelected, open, verify, add,
           checked={selected.includes(row.version.id) && !row.run && !row.active}
           onChange={(event) => setSelected(event.target.checked ? [...selected, row.version.id] : selected.filter((id) => id !== row.version.id))}/>
         <div><button className="payment-name" onClick={() => open(row.version)}>{row.supplier.invoiceName}</button>
-          <p>{money.format(row.version.amountCents / 100)} · Version {row.version.number}</p><span className={`tag state ${status.tone}`}>{status.label}</span></div>
+          <p>{amountText(row.version.amountCents, row.supplier.currency)} · Version {row.version.number}</p><span className={`tag state ${status.tone}`}>{status.label}</span></div>
         <button className="text-link" aria-label={`${row.run || row.active ? 'View' : 'Verify'} ${row.supplier.invoiceName}`}
           onClick={() => row.active || row.run ? open(row.version) : verify([row.version])} disabled={disabled}><ChevronRight size={20}/></button>
       </article>; })}</div>
@@ -92,7 +92,7 @@ export function ApprovalQueue({ rows, approvers, actingAs, setActingAs, open }: 
       <h2>Assigned payments</h2>
       {!visible.length && <p>No payments are assigned to this account.</p>}
       {visible.map((row) => <button className="approval-row" key={row.version.id} onClick={() => open(row.version)}>
-        <ClipboardCheck size={22}/><span><strong>{row.supplier.invoiceName}</strong><small>{row.version.number === 1 ? 'Version 1' : `Version ${row.version.number}`} · {money.format(row.version.amountCents / 100)}</small></span>
+        <ClipboardCheck size={22}/><span><strong>{row.supplier.invoiceName}</strong><small>Version {row.version.number} · {amountText(row.version.amountCents, row.supplier.currency)}</small></span>
         <span className={`tag state ${badge(row).tone}`}>{badge(row).label}</span><ChevronRight size={17}/></button>)}
     </section>
   </>;

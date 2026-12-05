@@ -4,7 +4,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { ArrowUpRight, ChevronRight, CircleAlert, Clock3, LockKeyhole, X } from 'lucide-react';
 import type { CasePayload, Disclosure, Evidence, Version } from '../lib/types';
 
-export const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+export const amountText = (cents: number, currency = 'USD') => new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(cents / 100);
 const shortDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 const timestamp = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'medium', timeZone: 'UTC' });
 export const date = (value: string) => shortDate.format(new Date(value));
@@ -68,15 +68,15 @@ export function DisclosureList({ events, replay, version, versions }: { events: 
   const local = events.filter((entry) => entry.kind === 'local');
   const first = outbound.find((entry) => entry.casePayload && entry.delivery !== 'attempted');
   return <>
-    <p className="drawer-copy">Compare the first case payload sent to Claude in each run.</p>
+    <p className="drawer-copy">Compare the first case payload sent to the model in each run.</p>
     <Comparison event={first} version={version} versions={versions}/>
-    {first?.casePayload && <section className="summary-fields"><h3>Business fields sent to Claude</h3><dl className="detail-fields">
-      {(Object.keys(businessLabels) as (keyof CasePayload)[]).map((key) => {
+    {first?.casePayload && <section className="summary-fields"><h3>Business fields sent to {first.source}</h3><dl className="detail-fields">
+      {(Object.keys(first.casePayload) as (keyof CasePayload)[]).map((key) => {
         const value = first.casePayload?.[key] ?? '';
         const changed = first.comparison?.changed.includes(key);
         return <div className={changed ? 'changed-field' : undefined} key={key}>
-          <dt>{businessLabels[key]}{changed && <small><code>{key}</code></small>}</dt>
-          <dd>{changed && `${readableValue(first.comparison!.previous[key])} → `}{key.endsWith('_check') ? readableValue(value) : value}</dd>
+          <dt>{businessLabels[key] ?? key}{changed && <small><code>{key}</code></small>}</dt>
+          <dd>{changed && `${readableValue(first.comparison!.previous[key] ?? 'not sent')} → `}{key.endsWith('_check') ? readableValue(value) : value}</dd>
         </div>;
       })}
     </dl></section>}

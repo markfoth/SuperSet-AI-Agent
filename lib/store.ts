@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { suppliers, type Supplier } from './fixtures.ts';
 import { approvers, customSupplier, demoDocument, type CustomPayment } from './payments.ts';
+import { isRealCase, realCases, realDocument } from './real-cases.ts';
 import type { RegistrySnapshot, TradeNameSnapshot } from './registry';
 import type { Destination, Disclosure, Evidence, LocalAction, ManualReview, Run, Version } from './types';
 
@@ -69,7 +70,7 @@ export class Store {
 
   private seed() {
     const insert = this.db.prepare('INSERT OR IGNORE INTO versions VALUES (?, ?, 1, ?, ?, ?)');
-    for (const supplier of suppliers) insert.run(randomUUID(), supplier.id, supplier.initialAmount, 'submitted', new Date().toISOString());
+    for (const supplier of [...suppliers, ...realCases]) insert.run(randomUUID(), supplier.id, supplier.initialAmount, 'submitted', new Date().toISOString());
   }
 
   private static versionFields = 'id, case_id AS caseId, number, amount_cents AS amountCents, destination, created_at AS createdAt';
@@ -110,7 +111,9 @@ export class Store {
   }
 
   document(versionId: string) {
-    const supplier = this.supplier(this.version(versionId).caseId);
+    const version = this.version(versionId);
+    if (isRealCase(version.caseId)) return realDocument(version);
+    const supplier = this.supplier(version.caseId);
     const row = this.db.prepare('SELECT document FROM custom_payments WHERE id = ?').get(supplier.id);
     return row ? JSON.parse(String(row.document)) as ReturnType<typeof demoDocument> : demoDocument(supplier);
   }
@@ -198,7 +201,7 @@ export class Store {
       WHERE versions.case_id = ? ORDER BY runs.rowid DESC LIMIT 1`).get(caseId);
     if (!row || row.revision !== revision) return;
     const run = JSON.parse(String(row.review)) as Run;
-    const payload = run.events.find((entry) => entry.kind === 'outbound' && entry.source === 'Claude' && entry.delivery !== 'attempted' && entry.casePayload)?.casePayload;
+    const payload = run.events.find((entry) => entry.kind === 'outbound' && entry.delivery !== 'attempted' && entry.casePayload)?.casePayload;
     return payload && { payload, versionId: run.versionId };
   }
 

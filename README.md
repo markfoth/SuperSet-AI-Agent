@@ -32,3 +32,32 @@ Custom names, amounts and structured purchase orders or receipts stay local. Ope
 The local app and SQLite store form the treasury boundary. The server builds outbound requests from approved fields, sends only redacted evidence to Claude, and validates alias citations before applying the decision rules. A Colorado filing supports registration. The stored-account comparison checks continuity with the treasury record. The simulated queue leaves approval with the authorised approver.
 
 [Claude tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview) · [FBI guidance on business email compromise](https://www.fbi.gov/how-we-can-help-you/common-frauds-and-scams/business-email-compromise)
+
+## Real-company cases (branch `ignacio/backend`)
+
+The PayGate engine, rewritten from Python into TypeScript, adds 29 test invoices on 18 real companies next to the six cases above. The identity facts are real and checked live; bank details and invoice contents are invented (`CC00 DEMO …`).
+
+| File | What it does |
+|---|---|
+| `lib/engine.ts` | Splits the invoice into a public and a private part, asks GLEIF and the EU VAT check with the public part only, lets the model pick the matching registry record, and decides in code: approve, escalate or block. Records every outbound call and scans it for the invoice's own private values |
+| `lib/real-cases.ts` | Turns one engine result into this desk's shapes: progress, disclosures, evidence records, a run |
+| `data/cases/*.json` | The invoices and the buyer's vendor file. Format in `data/cases/SCHEMA.md` |
+| `data/registry_cache.json`, `data/model_cache.json` | Saved registry and model answers, so tests and the scoreboard run with no network and no key |
+| `app/api/scoreboard/route.ts` | `GET /api/scoreboard`: every invoice run both ways (PayGate, and an ordinary agent handed the whole invoice) |
+| `tests/engine.test.ts` | Checks the engine against the Python engine's results for all 29 invoices |
+
+What the tests assert: 16 of 16 fake invoices stopped, 12 of 13 genuine ones approved, 0 private fields in 88 outbound calls (an ordinary agent: 151), and 0 of 12 fake invoices with instructions hidden in the supplier name approved.
+
+For the page:
+
+- The real cases come after the six existing ones in `desk().cases`. Each carries `currency` (the existing cases have none, meaning USD).
+- A run for a real case also carries `run.paygate`: the engine's verdict, the comparison to draw (bank details, look-alike name, invoice against registry), which fields were handed to the agent, and the answer key for the demo.
+- The desk's three outcomes map like this: approve is "ready"; "hold" only when the bank details are the single thing that changed; everything else is "review".
+- Three small edits were made to the page so real cases read correctly: amounts use the case's currency, and "What left treasury?" lists the fields actually sent and names the model that received them.
+
+Limits:
+
+- The engine batches its registry and model work internally. PAYGATE presents the completed checks in sequence on the Checks screen.
+- The engine's model is Gemini (`GEMINI_API_KEY`, optional: without it the saved answers replay, and anything not saved falls back to a code matcher). The six existing cases still use Claude.
+- The "ordinary agent" comparison is in the engine and the scoreboard; the desk has no switch for it yet.
+- GLEIF only covers companies that hold an LEI and the VAT check only EU numbers. A company in neither is sent to review, never blocked.

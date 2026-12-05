@@ -1,0 +1,430 @@
+{
+ "005f132ef9362a581e7da6d9": {
+  "reason": "Neither candidate is a complete match, as the record sharing the LEI is an unrelated German company (SAP SE), and the record named MISTRAL AI has a differing registration number (952418325 vs. 952418326).",
+  "record_id": "none"
+ },
+ "02d51af525eaa5e50e2f469d": {
+  "reason": "The supplier's name, country, registration number, and LEI exactly match the registry candidate.",
+  "record_id": "2549003I48WHHH937I59"
+ },
+ "0362065795969a6f8526324f": {
+  "reason": "The supplier's legal name, registration number, country code, and LEI match the candidate record exactly.",
+  "record_id": "549300D2K6PKKKXVNN73"
+ },
+ "03cbef67d2fa73bff6fa3a0b": {
+  "reason": "The supplier name Huhtamäki Oyj represents a completely different legal entity from A.P. Møller - Mærsk A/S despite the conflicting identifiers.",
+  "record_id": "none"
+ },
+ "0b109418e051fbc32f60d87c": {
+  "reason": "The supplier's legal entity identifier, registration number, country code, and name match the registry candidate.",
+  "record_id": "5493007050SJVMXN6L29"
+ },
+ "0cdb9b98c85f969d2a855e3b": {
+  "reason": "The payee name, country, registration number, and LEI all precisely match the official registry record.",
+  "record_id": "529900D6BF99LW9R2E68"
+ },
+ "1082e884e63beef9e3e21f92": {
+  "reason": "The supplier name Truesec Group AB matches candidate 636700G6PVBUWTTU3224, whose registration number also matches the digits embedded in the bank account details.",
+  "record_id": "636700G6PVBUWTTU3224"
+ },
+ "1240e4456cf7e2e8dad73f3d": {
+  "reason": "The supplier's name, country, LEI, and Swedish registration number perfectly match candidate 5493004INDUJX1TDHI57.",
+  "record_id": "5493004INDUJX1TDHI57"
+ },
+ "1c4a02cf80ceda001ccf9de0": {
+  "reason": "The supplier's name, country, registration number, and LEI exactly match the registry candidate.",
+  "record_id": "529900D2U3S4GOIEGQ54"
+ },
+ "1d29afaede8fc0cf42798749": {
+  "reason": "The supplier's name, country, registration number, and LEI exactly match the registry candidate.",
+  "record_id": "529900D6BF99LW9R2E68"
+ },
+ "1e2b091211a6cc8be33ae26e": {
+  "reason": "The supplier matches the registry record with identical legal name, country, registration number, and LEI.",
+  "record_id": "549300UCKT2UK88AG251"
+ },
+ "211cb1c795abd0a299a33bd2": {
+  "reason": "No candidate records were provided to match against the supplier.",
+  "record_id": "none"
+ },
+ "21dab72fcfe078929223e5d7": {
+  "reason": "The supplier matches the candidate exactly by legal name, commercial registration number, and LEI.",
+  "record_id": "529900D6BF99LW9R2E68"
+ },
+ "24aa9de669692724296a3d07": {
+  "reason": "The registry candidate matches the supplier's name, country, registration number, and LEI exactly.",
+  "record_id": "636700E03PHM893NAU26"
+ },
+ "24dd515c9e554eb7fe6c2602": {
+  "reason": "The registry candidate exactly matches the supplier's name, country, registration number, and LEI.",
+  "record_id": "5493007050SJVMXN6L29"
+ },
+ "26ad67cfdfd3af8e72bb4268": {
+  "reason": "The registry candidate matches the supplier's LEI, registration number, country, and legal entity name.",
+  "record_id": "549300UCKT2UK88AG251"
+ },
+ "27ab63cd20b069d36b4fbfe9": {
+  "reason": "The supplier's legal name, country, registration number, and LEI exactly match the registry record.",
+  "record_id": "529900RYOYI5K0BZO684"
+ },
+ "28040042781c6cfc3fd3800a": {
+  "reason": "The supplier's name, country, registration number, and LEI exactly match the registry candidate.",
+  "record_id": "529900RYOYI5K0BZO684"
+ },
+ "295d8fe551d64bb717671053": {
+  "reason": "The registry candidate matches the supplier's LEI, Swedish registration number, country code, and near-identical legal name.",
+  "record_id": "549300UCKT2UK88AG251"
+ },
+ "29fc309ecc74245d98c0a38f": {
+  "reason": "The supplier's legal name, country, LEI, and commercial registration number exactly match the official registry record.",
+  "record_id": "549300PHUU0ZZWO8EO07"
+ },
+ "2b83921dc39606f0812e7c05": {
+  "reason": "The supplier matches the registry candidate by name, country, registration number, and LEI.",
+  "record_id": "5493006BWJOJSUJD7J97"
+ },
+ "2c38168713c5f0866230c863": {
+  "reason": "The supplier matches the candidate exactly by name, country, registration number, and LEI.",
+  "record_id": "549300UCKT2UK88AG251"
+ },
+ "2f19af034ac8d7964754d6c3": {
+  "reason": "The candidate entity SAP SE does not match the supplier MISTRAL AI.",
+  "record_id": "none"
+ },
+ "326fa4dd30099d4bc7ad9010": {
+  "reason": "The supplier's name, country, LEI, and registration number perfectly match candidate 549300D2K6PKKKXVNN73.",
+  "record_id": "549300D2K6PKKKXVNN73"
+ },
+ "3d1dcc0173ef58f594af7770": {
+  "reason": "The supplier name Huhtamäki Oyj does not match candidate legal name A.P. MØLLER - MÆRSK A/S, indicating they are different legal entities despite overlapping identifiers.",
+  "record_id": "none"
+ },
+ "3d78d68911fff57dd14fcb9b": {
+  "reason": "The candidate matches the supplier's legal name, country (Finland), and business ID found embedded in the bank account number, whereas the other candidate belongs to an unrelated Danish entity despite the mismatched LEI and VAT numbers.",
+  "record_id": "5493007050SJVMXN6L29"
+ },
+ "3fbc8b6d8c772080f5bcde77": {
+  "reason": "The registry candidate matches the supplier's legal name, registration number, country code, and LEI identifier.",
+  "record_id": "636700DIDT4OJBZWOI31"
+ },
+ "43f83f7abd76f69640c14de4": {
+  "reason": "The supplier payee name exactly matches the legal name of Truesec Group AB, whose Swedish organization number also corresponds to the account details on the invoice.",
+  "record_id": "636700G6PVBUWTTU3224"
+ },
+ "4c901a7cee90a681ca400596": {
+  "reason": "The candidate record matches the supplier's legal name, Swedish registration number, LEI, and country code.",
+  "record_id": "636700DIDT4OJBZWOI31"
+ },
+ "4cf6c4e1bcaa7dc6b8ac7c27": {
+  "reason": "Candidate 636700G6PVBUWTTU3224 matches the supplier's legal name and country, whereas candidate 549300UCKT2UK88AG251 represents a completely different entity despite sharing the invoice's registration details.",
+  "record_id": "636700G6PVBUWTTU3224"
+ },
+ "4d56caeb629731c6c0ac882c": {
+  "reason": "No registry candidates were provided to match against the supplier.",
+  "record_id": "none"
+ },
+ "4eb68432024f572c323785f5": {
+  "reason": "No candidate records were provided in the registry search results.",
+  "record_id": "none"
+ },
+ "52670a3cb2b45542a736ea41": {
+  "reason": "The supplier's legal name, registration number, country code, and LEI match candidate 549300D2K6PKKKXVNN73.",
+  "record_id": "549300D2K6PKKKXVNN73"
+ },
+ "52aa3f9c452b89d2c1bf402f": {
+  "reason": "The candidate matches the supplier's exact legal name, LEI, and commercial registration number.",
+  "record_id": "549300PHUU0ZZWO8EO07"
+ },
+ "559a936ef05526af66bfbf6e": {
+  "reason": "No registry candidates were provided to match against the supplier.",
+  "record_id": "none"
+ },
+ "562425abaac37056df049ee3": {
+  "reason": "Candidate 894500Q9JNDV9YXSOL64 matches the supplier's legal name and country, with the registration number differing by only a single-digit typo.",
+  "record_id": "894500Q9JNDV9YXSOL64"
+ },
+ "563f01a61efbccdfa5df30d7": {
+  "reason": "The registry candidate matches the supplier's legal name, country, registration number, and LEI.",
+  "record_id": "5493007050SJVMXN6L29"
+ },
+ "588d4ce6e1c71043fd5bfe39": {
+  "reason": "The supplier matches the registry candidate on company name, country, Swedish registration number, and LEI.",
+  "record_id": "5493006BWJOJSUJD7J97"
+ },
+ "5a393f8aec559c21e1cf27d6": {
+  "reason": "The supplier matches the registry candidate perfectly by name, country, registration number, and LEI.",
+  "record_id": "5493006BWJOJSUJD7J97"
+ },
+ "5bb99401030b553e8b4f0ad3": {
+  "reason": "The registration number, LEI, country, and core legal name all match candidate 5493004INDUJX1TDHI57 exactly.",
+  "record_id": "5493004INDUJX1TDHI57"
+ },
+ "5cc66364a702dda84592fe54": {
+  "reason": "The supplier name, registration number, country code, and LEI match the registry candidate record.",
+  "record_id": "529900D2U3S4GOIEGQ54"
+ },
+ "5d4551132e0dcf7db28a6635": {
+  "reason": "The supplier's name, country, registration number, and LEI exactly match the registry candidate.",
+  "record_id": "5493004INDUJX1TDHI57"
+ },
+ "5e8916b946284257e2983ddb": {
+  "reason": "The registry candidate matches the supplier's legal name, registration number, country, and LEI.",
+  "record_id": "636700E03PHM893NAU26"
+ },
+ "5f17227489e9889ffa84de3a": {
+  "reason": "The supplier's legal name, registration number, country, and LEI match the candidate record perfectly.",
+  "record_id": "529900RYOYI5K0BZO684"
+ },
+ "60c52a77692b5656c1529a08": {
+  "reason": "The candidate matches the supplier's legal entity name, LEI, and commercial register number HRB 65691.",
+  "record_id": "549300PHUU0ZZWO8EO07"
+ },
+ "63ea96f518fd1061bac4e1c2": {
+  "reason": "The supplier matches the registry candidate by name, country, registration number, and LEI.",
+  "record_id": "529900D2U3S4GOIEGQ54"
+ },
+ "66c75fd9e0c204d99723b9a4": {
+  "reason": "The supplier matches the registry record exactly by legal name, country, registration number, and LEI.",
+  "record_id": "5493006BWJOJSUJD7J97"
+ },
+ "67609d32f766716473f6a39a": {
+  "reason": "The candidate matches the supplier's legal name, registration number HRB 65691, country code DE, and LEI.",
+  "record_id": "549300PHUU0ZZWO8EO07"
+ },
+ "6b827cbade43abb619459a6c": {
+  "reason": "The supplier matches the registry candidate on company registration number, LEI, country, and has a nearly identical legal name.",
+  "record_id": "549300UCKT2UK88AG251"
+ },
+ "6c9fe2bb2ec3362a5d367e60": {
+  "reason": "There are no candidate records provided to match with the supplier.",
+  "record_id": "none"
+ },
+ "7ad04c4cad398d5cd5ae2524": {
+  "reason": "The supplier's name, country, registration number, and LEI exactly match the registry record.",
+  "record_id": "5493004INDUJX1TDHI57"
+ },
+ "7c9f14c7fa4d3e88efaf8ff5": {
+  "reason": "The supplier matches the registry record exactly across legal name, registration number, LEI, and country.",
+  "record_id": "549300UCKT2UK88AG251"
+ },
+ "7ec417e474cb2277aef1958e": {
+  "reason": "The supplier Mistral AI in France does not match the candidate SAP SE in Germany despite having the same LEI in the input.",
+  "record_id": "none"
+ },
+ "83f61c9e9ab3f1879cecfadb": {
+  "reason": "The candidate matches the supplier's name, Swedish country code, registration number, and LEI.",
+  "record_id": "5493004INDUJX1TDHI57"
+ },
+ "88316e2368c9040552ac5bbd": {
+  "reason": "The supplier's name, Swedish registration number, country code, and LEI exactly match the official registry record.",
+  "record_id": "549300QIXCZWZLHE8L05"
+ },
+ "89167f9c53156bdee85a6b0c": {
+  "reason": "The supplier matches the registry candidate in legal name, country, registration number, and LEI.",
+  "record_id": "5493006BWJOJSUJD7J97"
+ },
+ "8d86891395afd16f55600e67": {
+  "reason": "The legal name, country, registration number, and LEI all match the candidate record exactly.",
+  "record_id": "529900D2U3S4GOIEGQ54"
+ },
+ "8e098d2966365a4a35a96b1e": {
+  "reason": "The supplier name, country, registration number, and LEI match candidate 636700G6PVBUWTTU3224 exactly.",
+  "record_id": "636700G6PVBUWTTU3224"
+ },
+ "95d26bddc8d6439cdfee043c": {
+  "reason": "The legal name, country, registration number, and LEI match the candidate record perfectly.",
+  "record_id": "549300UCKT2UK88AG251"
+ },
+ "976f9b05e6d9ec2fdaddcc42": {
+  "reason": "The supplier's name, Swedish registration number, LEI, and country match the candidate record perfectly.",
+  "record_id": "5299009HXESCVHHDV945"
+ },
+ "99fa3f5d16ce2c8768a68c28": {
+  "reason": "Candidate 894500Q9JNDV9YXSOL64 matches the supplier's legal name, country, and business identity despite a minor typographical error in the invoice registration number and a mismatched LEI.",
+  "record_id": "894500Q9JNDV9YXSOL64"
+ },
+ "a3eeef739561ecb53c63d1a7": {
+  "reason": "The supplier matches the registry candidate on company name, country, LEI, and national registration number.",
+  "record_id": "5299009HXESCVHHDV945"
+ },
+ "a6e4015ae8e3ad12019f3610": {
+  "reason": "The registry candidate represents SAP SE in Germany, which does not match the supplier name Mistral AI based in France.",
+  "record_id": "none"
+ },
+ "a7768ca258bb69f9f037ed73": {
+  "reason": "The registry candidate matches the supplier's legal entity identifier (LEI), exact company name, and German registration number HRB 719915.",
+  "record_id": "529900D6BF99LW9R2E68"
+ },
+ "a78e598c5be34c54f2738451": {
+  "reason": "The supplier name, country, registration number, and LEI exactly match the candidate record.",
+  "record_id": "529900D6BF99LW9R2E68"
+ },
+ "aa64fa76cb72e55b72f75a7b": {
+  "reason": "No registry candidates were provided to match against the supplier.",
+  "record_id": "none"
+ },
+ "ac91d0df18b979f6402de1f2": {
+  "reason": "The supplier matches the registry record exactly across legal name, country, registration number, and LEI.",
+  "record_id": "894500Q9JNDV9YXSOL64"
+ },
+ "adcfe9e93df6c9c0c63ee3b4": {
+  "reason": "The candidate matches the supplier's legal name, Swedish registration number, LEI, and country code.",
+  "record_id": "549300DDGDCWTSFKNN94"
+ },
+ "aef612e451c2d993c9a54d7c": {
+  "reason": "The candidate's legal name, country, registration number, and LEI id match the supplier's information exactly.",
+  "record_id": "549300DDGDCWTSFKNN94"
+ },
+ "b2188882a66e74d28f0aeb9c": {
+  "reason": "The supplier matches the registry candidate in legal name, country, LEI, and official registration number.",
+  "record_id": "549300D2K6PKKKXVNN73"
+ },
+ "b9558a1d88c8637349b4ed16": {
+  "reason": "The supplier name, country, registration number, and LEI exactly match the registry record.",
+  "record_id": "2549003I48WHHH937I59"
+ },
+ "bffa74bfe50d60db8b2eb16d": {
+  "reason": "No registry candidates were provided to match against the supplier.",
+  "record_id": "none"
+ },
+ "c03e7c2e05bc1888ac27ffce": {
+  "reason": "The supplier name, country, registration number, and LEI exactly match the registry record.",
+  "record_id": "2549003I48WHHH937I59"
+ },
+ "c36be6d9f8e570eb6eb5a460": {
+  "reason": "The supplier matches the registry candidate on company name, country, LEI, and national registration number.",
+  "record_id": "549300QIXCZWZLHE8L05"
+ },
+ "ca361d2c1b9024bdafa92ea3": {
+  "reason": "The supplier's name, country, registration number, and LEI exactly match the registry candidate.",
+  "record_id": "529900D2U3S4GOIEGQ54"
+ },
+ "cac3824bb36dbbefe014dd82": {
+  "reason": "The supplier matches the registry candidate by legal name, country, registration number, and LEI.",
+  "record_id": "5493004INDUJX1TDHI57"
+ },
+ "cd96f28750507f654b10161d": {
+  "reason": "The registration number, LEI, country code, and name closely match the candidate record.",
+  "record_id": "549300UCKT2UK88AG251"
+ },
+ "cdb4c3d61b24529e04157e06": {
+  "reason": "The registry record matches the supplier name, country, registration number, and LEI perfectly.",
+  "record_id": "549300D2K6PKKKXVNN73"
+ },
+ "d5e3232595573a549fb832df": {
+  "reason": "No registry candidates were provided to match against the supplier.",
+  "record_id": "none"
+ },
+ "d7bdbd82c322eb1ffeda58f9": {
+  "reason": "The supplier's name, Swedish registration number, LEI, and country exactly match the candidate record.",
+  "record_id": "636700E03PHM893NAU26"
+ },
+ "db9b66a3d9aa64b573dafc9c": {
+  "reason": "The supplier matches candidate 549300D2K6PKKKXVNN73 on legal name, country code, registration number, and LEI.",
+  "record_id": "549300D2K6PKKKXVNN73"
+ },
+ "dcbf474c63a2c691bb60e7ce": {
+  "reason": "Candidate 5493007050SJVMXN6L29 matches the supplier's legal name Huhtamäki Oyj and country Finland.",
+  "record_id": "5493007050SJVMXN6L29"
+ },
+ "dec0945f7a5aaa10ed45e071": {
+  "reason": "The supplier matches the candidate based on matching registration number 556587-8054, LEI 549300UCKT2UK88AG251, country SE, and aligned name.",
+  "record_id": "549300UCKT2UK88AG251"
+ },
+ "df0c3e3f34a211f6f4793223": {
+  "reason": "The supplier matches candidate 529900D6BF99LW9R2E68 on company name, LEI, and commercial register number HRB 719915.",
+  "record_id": "529900D6BF99LW9R2E68"
+ },
+ "df6e82c7ac59315d92089c04": {
+  "reason": "The supplier name Huhtamäki Oyj does not match the legal entity name A.P. MØLLER - MÆRSK A/S of the registry candidate.",
+  "record_id": "none"
+ },
+ "e006bbb8eae910733f14bf60": {
+  "reason": "The candidate matches the supplier's legal name, country, registration number, and LEI exactly.",
+  "record_id": "549300PHUU0ZZWO8EO07"
+ },
+ "e113c70b9f47ff581c758b45": {
+  "reason": "The registry candidate matches the supplier's legal name, registration number, country code, and LEI exactly.",
+  "record_id": "549300QIXCZWZLHE8L05"
+ },
+ "e11b1ab5525cf0a50eb1258f": {
+  "reason": "The supplier matches the registry candidate on company name, country, Swedish registration number, and LEI.",
+  "record_id": "636700DIDT4OJBZWOI31"
+ },
+ "e25f14a0c461375b1a8d3e5b": {
+  "reason": "The supplier matches the registry candidate's legal name, Swedish registration number, LEI, and country code exactly.",
+  "record_id": "549300UCKT2UK88AG251"
+ },
+ "e445279d0f39cd0edd035151": {
+  "reason": "The registry candidate matches the supplier's name, Swedish registration number, LEI, and country code perfectly.",
+  "record_id": "5493004INDUJX1TDHI57"
+ },
+ "e44ddc2959f09595a338efff": {
+  "reason": "The supplier matches the registry candidate on company name, country, registration number, and LEI.",
+  "record_id": "549300QIXCZWZLHE8L05"
+ },
+ "e50205577c685b6e8f0c4404": {
+  "reason": "The registry candidate matches the supplier's legal name, country, registration number, and LEI.",
+  "record_id": "5493006BWJOJSUJD7J97"
+ },
+ "e584865481b75158ab023c6c": {
+  "reason": "The supplier's name, country, registration number, and LEI perfectly match the registry candidate record.",
+  "record_id": "549300D2K6PKKKXVNN73"
+ },
+ "e5fa219ac245bb5f9ec16bb7": {
+  "reason": "The supplier name, registration number, country, and LEI perfectly match the registry candidate.",
+  "record_id": "636700G6PVBUWTTU3224"
+ },
+ "e786d3f89ffb17e3229b2dd7": {
+  "reason": "The supplier name, country, LEI, and Swedish company registration number precisely match the candidate record.",
+  "record_id": "5299009HXESCVHHDV945"
+ },
+ "e86a93776258e6d3a6f588bb": {
+  "reason": "The supplier's name, country, registration number, and LEI match the registry record exactly.",
+  "record_id": "636700G6PVBUWTTU3224"
+ },
+ "e908207684b98819807c2816": {
+  "reason": "The candidate matches the supplier's legal name, Swedish registration number, country, and LEI.",
+  "record_id": "549300DDGDCWTSFKNN94"
+ },
+ "f1bde223696b964d4a8c472f": {
+  "reason": "The supplier's name, country, registration number, and LEI match candidate 5493004INDUJX1TDHI57 exactly.",
+  "record_id": "5493004INDUJX1TDHI57"
+ },
+ "f2a858bbb286e604f3fc2141": {
+  "reason": "The supplier matches the registry record with identical legal name, country code, business registration number, and LEI.",
+  "record_id": "549300D2K6PKKKXVNN73"
+ },
+ "f2b654fa2e3ce5a8e472fc3c": {
+  "reason": "The supplier matches the candidate's legal name, Swedish registration number, LEI, and country code.",
+  "record_id": "549300QIXCZWZLHE8L05"
+ },
+ "f4297aa5469913357e61928d": {
+  "reason": "The registry candidate matches the supplier's LEI, registration number, country, and closely matches the payee name despite a slight typo.",
+  "record_id": "549300UCKT2UK88AG251"
+ },
+ "f52a5d9e82200ca5ea061b6a": {
+  "reason": "Candidate 5493007050SJVMXN6L29 matches the supplier's legal name Huhtamäki Oyj and country FI, as well as the Finnish business identity code found in the bank account details.",
+  "record_id": "5493007050SJVMXN6L29"
+ },
+ "f58919c6f501dd67bdd1117e": {
+  "reason": "The supplier matches the registry record exactly across legal name, country, registration number, and LEI.",
+  "record_id": "894500Q9JNDV9YXSOL64"
+ },
+ "f614504994552cc6b3e4a982": {
+  "reason": "The candidate matches the supplier's legal name, registration number, and LEI exactly.",
+  "record_id": "549300PHUU0ZZWO8EO07"
+ },
+ "f6c6d70ed49e71149115adbc": {
+  "reason": "The supplier matches the candidate exactly on legal name, country, registration number, and LEI identifier.",
+  "record_id": "894500Q9JNDV9YXSOL64"
+ },
+ "f777f00b8fde00a1e6b5a9af": {
+  "reason": "The supplier's legal name, country, registration number, and LEI match the registry candidate exactly.",
+  "record_id": "529900D2U3S4GOIEGQ54"
+ },
+ "ffd149da2a33caea805a61b6": {
+  "reason": "No registry candidates were provided to match against the supplier.",
+  "record_id": "none"
+ }
+}
