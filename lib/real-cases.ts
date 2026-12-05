@@ -5,15 +5,18 @@ import type { Payment, Vendor } from './engine.ts';
 import type { Store } from './store.ts';
 import type { ActionKind, CaseCard, CasePayload, CheckProgress, Decision, DestinationCheck, Disclosure, Evidence, EvidenceRow, PaymentDocument, Run, VerifyEvent, Version } from './types';
 
-// The parts of an engine result this file reads (lib/engine.ts returns the same keys as the Python engine did).
+// The parts of an engine result this file reads (the Python engine's keys, plus `brand`: what the vendor's own site says).
 interface Call { at: string; to: string; what: string; payload: string; status: string }
 interface RegistryRecord { id: string; legal_name: string; registration?: string | null; city?: string | null; country?: string | null;
   status: string; created?: string | null; ended?: string | null; ended_reason?: string | null; successor?: string | null }
+interface Company { name: string; url: string; passage: string }
+interface Brand { domain: string; operators: Company[]; invoice: 'named' | 'other' | null; via: 'model' | 'code'; pages: string[]; unreachable: string[] }
 interface EngineResult {
   verdict: 'approve' | 'escalate' | 'block'; action: string; visual: { kind: string } | null;
   checks: { key: string; label: string; level: 'ok' | 'warn' | 'bad'; text: string }[];
   record: RegistryRecord | null; vies: { valid: boolean | null; name?: string | null; address?: string | null } | null;
   model: { used: boolean; reason: string; picked: string | null; accepted: boolean; status: string };
+  brand: Brand | null;
   agent_saw: { field: string; label: string; private: boolean; sent: boolean; value: string }[];
   outbound: Call[]; exposed: string[]; truth: unknown; ms: number;
 }
@@ -68,7 +71,7 @@ function sourceMode(calls: Call[], who: string): Evidence['mode'] | undefined {
 }
 
 function review(result: EngineResult, payment: Payment, at: string) {
-  const { outbound: calls, record, vies, model } = result;
+  const { outbound: calls, record, vies, model, brand } = result;
   const checks = Object.fromEntries(result.checks.map((check) => [check.key, check]));
   const vendor = engine.findVendor(payment);
   const look = vendor ? undefined : engine.lookalikeVendor(payment)[0];
@@ -99,6 +102,16 @@ function review(result: EngineResult, payment: Payment, at: string) {
     details: [['Its job', 'Pick the registry record that matches the supplier. It never decides a payment.'],
       ['Call', model.status], ['Picked', model.picked ?? 'no record'], ['Reason given', model.reason || 'none'],
       ['Accepted by code', model.accepted ? 'Yes' : 'No: the record is not tied to the invoice']] };
+  if (brand) {
+    evidence.BRAND = { id: 'BRAND', source: `${brand.domain} · the supplier’s own legal pages`, retrievedAt: at,
+      mode: sourceMode(calls, brand.domain) ?? 'Saved snapshot', url: brand.operators[0]?.url ?? brand.pages[0],
+      details: [['Site', `${brand.domain}, from your vendor file, not from the invoice`],
+        ...brand.operators.map((company): [string, string] => ['Company it names', `${company.name}: “…${company.passage}…”`]),
+        ['Name on the invoice', payment.payee_name],
+        ['Result', { named: 'The site names this company', other: 'The site does not name this company', none: 'The site named no company' }[brand.invoice ?? 'none']],
+        ['Read by', brand.via === 'model' ? `Model (${engine.MODEL}) chose among the companies code found on the pages` : 'Code only: companies carrying the site’s name'],
+        ...(brand.unreachable.length ? [['Could not read', brand.unreachable.join(', ')] as [string, string]] : [])] };
+  }
   const vendorDetails: [string, string][] = known ? [['Supplier on file', known.legal_name], ['Registration number', known.registration ?? 'none'],
     ['LEI', known.lei ?? 'none'], ['VAT number', known.vat ?? 'none'], ['Paid since', known.bank_since], ['Payments made', String(known.payments_made)]]
     : [['Supplier on file', 'None: first payment']];
@@ -114,7 +127,7 @@ function review(result: EngineResult, payment: Payment, at: string) {
     ['Kept in treasury', result.agent_saw.filter((field) => !field.sent).map((field) => field.label).join(', ') || 'Nothing']] };
 
   const registers = ['REG-GLEIF', 'VAT-VIES'].filter((id) => evidence[id]);
-  const cite: Record<string, string[]> = { real: [...registers, 'MODEL'], healthy: registers.length ? registers.slice(0, 1) : ['MODEL'], who: ['VENDOR-FILE', 'BANK-REF'] };
+  const cite: Record<string, string[]> = { real: [...registers, 'MODEL'], healthy: registers.length ? registers.slice(0, 1) : ['MODEL'], who: ['VENDOR-FILE', 'BANK-REF', ...(brand ? ['BRAND'] : [])] };
   const tone = (level: string): EvidenceRow['tone'] => level === 'ok' ? 'pass' : 'warn';
   const bankChanged = result.visual?.kind === 'bank';
   const values: Record<string, string> = {
@@ -179,6 +192,12 @@ export async function verifyReal(version: Version, emit: (event: VerifyEvent) =>
   const reportIdentity = report('identity', `Model (${engine.MODEL}) and code`);
   reportIdentity('pending', 'Matching the supplier to an official record');
   reportIdentity(identity.tone === 'pass' ? 'complete' : 'warning', `Supplier identity: ${identity.value.toLowerCase()}`, identity.evidence);
+  if (result.brand) {
+    const reportBrand = report('brand', `${result.brand.domain} and model (${engine.MODEL})`);
+    reportBrand('pending', `Reading which companies ${result.brand.domain} names`);
+    const names = result.brand.operators.map((company) => company.name).join(' and ');
+    reportBrand(names ? 'complete' : 'warning', names ? `${result.brand.domain} is run by ${names}` : `${result.brand.domain} named no company`, [built.evidence.BRAND]);
+  }
   const reportScan = report('privacy', 'Outbound scanner');
   reportScan('pending', 'Scanning outbound calls for private fields');
   reportScan(scan.tone === 'pass' ? 'complete' : 'warning', `Left treasury: ${scan.value.toLowerCase()}`, scan.evidence);
@@ -190,19 +209,21 @@ export async function verifyReal(version: Version, emit: (event: VerifyEvent) =>
     }
     const isModel = call.to.startsWith('Model');
     const url = call.payload.replace(/^GET /, '');
-    const handed = isModel ? (JSON.parse(call.payload) as { supplier_as_handed_to_you: Record<string, string> }).supplier_as_handed_to_you : undefined;
+    const body = isModel ? JSON.parse(call.payload) as { supplier_as_handed_to_you?: Record<string, string>; site?: string } : undefined;
+    const handed = body?.supplier_as_handed_to_you;
     dispatch({ kind: 'outbound', source: call.to, label: `${cap(call.what)} · ${call.status}`, at: call.at,
       delivery: call.status.startsWith('sent') ? 'confirmed' : 'attempted',
-      request: isModel ? { method: 'POST', url: `https://generativelanguage.googleapis.com/v1beta/models/${engine.MODEL}:generateContent`, body: JSON.parse(call.payload) }
+      request: body ? { method: 'POST', url: `https://generativelanguage.googleapis.com/v1beta/models/${engine.MODEL}:generateContent`, body }
         : { method: 'GET', url },
-      fields: handed ?? { lookup: url },
+      fields: handed ?? (body ? { site: body.site } : { lookup: url }),
       ...(handed ? { casePayload: handed as unknown as CasePayload } : {}) });
   }
   dispatch({ kind: 'local', source: 'Treasury', at, label: 'Vendor file and bank details compared' });
   dispatch({ kind: 'local', source: 'Treasury', at, label: `Gate (code) decided: ${result.verdict}` });
 
   // Compare what the model was handed with the previous run of this case, as long as the registry evidence is the same.
-  const revision = JSON.stringify(['real', result.record?.id, result.record?.status, result.vies?.valid, result.vies?.name]);
+  const revision = JSON.stringify(['real', result.record?.id, result.record?.status, result.vies?.valid, result.vies?.name,
+    result.brand?.operators.map((company) => company.name)]);
   const first = events.find((entry) => entry.casePayload);
   if (first?.casePayload && first.delivery === 'confirmed') {
     const previous = db.previousPayload(version.caseId, revision);

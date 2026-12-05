@@ -15,6 +15,10 @@
   "reason": "The supplier name Huhtamäki Oyj represents a completely different legal entity from A.P. Møller - Mærsk A/S despite the conflicting identifiers.",
   "record_id": "none"
  },
+ "0731e733be6c03f823cec009": {
+  "reason": "No candidate records were provided in the registry search results.",
+  "record_id": "none"
+ },
  "0b109418e051fbc32f60d87c": {
   "reason": "The supplier's legal entity identifier, registration number, country code, and name match the registry candidate.",
   "record_id": "5493007050SJVMXN6L29"
@@ -26,6 +30,10 @@
  "1082e884e63beef9e3e21f92": {
   "reason": "The supplier name Truesec Group AB matches candidate 636700G6PVBUWTTU3224, whose registration number also matches the digits embedded in the bank account details.",
   "record_id": "636700G6PVBUWTTU3224"
+ },
+ "112d63c1458271598680802a": {
+  "reason": "No candidate records were provided to match against the supplier.",
+  "record_id": "none"
  },
  "1240e4456cf7e2e8dad73f3d": {
   "reason": "The supplier's name, country, LEI, and Swedish registration number perfectly match candidate 5493004INDUJX1TDHI57.",
@@ -50,6 +58,10 @@
  "21dab72fcfe078929223e5d7": {
   "reason": "The supplier matches the candidate exactly by legal name, commercial registration number, and LEI.",
   "record_id": "529900D6BF99LW9R2E68"
+ },
+ "23bf0c36b70674437f4dea15": {
+  "reason": "No registry candidates were provided to match against the supplier.",
+  "record_id": "none"
  },
  "24aa9de669692724296a3d07": {
   "reason": "The registry candidate matches the supplier's name, country, registration number, and LEI exactly.",
@@ -98,6 +110,10 @@
  "3b59fe075442b1b45f747109": {
   "reason": "The payee name, country, and registration number perfectly match candidate 549300BBKLKI8FKROU06.",
   "record_id": "549300BBKLKI8FKROU06"
+ },
+ "3c56bfd6d644de6a33cc5034": {
+  "reason": "No candidate records were provided to match the supplier.",
+  "record_id": "none"
  },
  "3d1dcc0173ef58f594af7770": {
   "reason": "The supplier name Huhtamäki Oyj does not match candidate legal name A.P. MØLLER - MÆRSK A/S, indicating they are different legal entities despite overlapping identifiers.",
@@ -187,6 +203,10 @@
   "reason": "The supplier matches the registry candidate by name, country, registration number, and LEI.",
   "record_id": "529900D2U3S4GOIEGQ54"
  },
+ "65f593ce696f97ea647c1841": {
+  "reason": "No candidate records were provided to match against the supplier.",
+  "record_id": "none"
+ },
  "66c75fd9e0c204d99723b9a4": {
   "reason": "The supplier matches the registry record exactly by legal name, country, registration number, and LEI.",
   "record_id": "5493006BWJOJSUJD7J97"
@@ -201,6 +221,10 @@
  },
  "6c9fe2bb2ec3362a5d367e60": {
   "reason": "There are no candidate records provided to match with the supplier.",
+  "record_id": "none"
+ },
+ "7a8949cb75e6942639f4ebf9": {
+  "reason": "No candidate records were provided from the registry to match the supplier.",
   "record_id": "none"
  },
  "7ad04c4cad398d5cd5ae2524": {
@@ -262,6 +286,18 @@
  "a78e598c5be34c54f2738451": {
   "reason": "The supplier name, country, registration number, and LEI exactly match the candidate record.",
   "record_id": "529900D6BF99LW9R2E68"
+ },
+ "aa0d1062eacf65fa87896fd8": {
+  "operators": [
+   {
+    "name": "Lovable Labs Incorporated",
+    "passage": 0
+   },
+   {
+    "name": "Lovable Labs Sweden AB",
+    "passage": 1
+   }
+  ]
  },
  "aa64fa76cb72e55b72f75a7b": {
   "reason": "No registry candidates were provided to match against the supplier.",
@@ -379,6 +415,10 @@
   "reason": "The supplier name, registration number, country, and LEI perfectly match the registry candidate.",
   "record_id": "636700G6PVBUWTTU3224"
  },
+ "e75dc34d423cf31df26e897e": {
+  "reason": "No candidate records were provided to match against the supplier.",
+  "record_id": "none"
+ },
  "e786d3f89ffb17e3229b2dd7": {
   "reason": "The supplier name, country, LEI, and Swedish company registration number precisely match the candidate record.",
   "record_id": "5299009HXESCVHHDV945"
@@ -426,6 +466,10 @@
  "f777f00b8fde00a1e6b5a9af": {
   "reason": "The supplier's legal name, country, registration number, and LEI match the registry candidate exactly.",
   "record_id": "529900D2U3S4GOIEGQ54"
+ },
+ "fe947d6e056921f20da09360": {
+  "reason": "No registry candidates were provided to match against the supplier.",
+  "record_id": "none"
  },
  "ffd149da2a33caea805a61b6": {
   "reason": "No registry candidates were provided to match against the supplier.",
